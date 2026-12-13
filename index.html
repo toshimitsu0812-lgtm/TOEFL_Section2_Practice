@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>はじめてのTOEFL</title>
+<style>
+:root{
+  --ink:#1E293B;
+  --muted:#64748B;
+  --paper:#F1F5F9;
+  --card:#FFFFFF;
+  --blue:#1D4ED8;
+  --blue2:#DBEAFE;
+  --line:#CBD5E1;
+  --green:#0F766E;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  display:flex;
+  flex-direction:column;
+  font-size:22px;
+}
+
+/* コンパクトヘッダー */
+header{
+  background:#0F172A;
+  color:white;
+  padding:6px clamp(14px,2.5vw,28px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-shrink:0;
+}
+.header-left{display:flex;align-items:baseline;gap:12px}
+header .eyebrow{font-size:13px;letter-spacing:.08em;color:#93C5FD;font-weight:700}
+header h1{font-size:22px;margin:0}
+header p{font-size:14px;margin:0;color:#CBD5E1}
+
+/* メイン領域 */
+main{
+  flex:1;
+  width:100%;
+  max-width:1440px;
+  margin:0 auto;
+  padding:8px clamp(12px,2vw,22px) 12px;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+
+/* ツールバー */
+.toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:6px;
+  flex-shrink:0;
+}
+.progress{font-size:22px;font-weight:800;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.progress small{font-size:15px;font-weight:500;color:var(--muted)}
+.nav{display:flex;gap:8px}
+
+button{
+  font:inherit;
+  cursor:pointer;
+  border:0;
+  border-radius:10px;
+  padding:6px 18px;
+  font-size:22px;
+  font-weight:750;
+  min-height:44px;
+  transition:all .15s ease;
+}
+button:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+.primary{background:var(--blue);color:white}
+.primary:hover:not(:disabled){background:#1E40AF}
+.secondary{background:#E2E8F0;color:var(--ink)}
+.secondary:hover:not(:disabled){background:#CBD5E1}
+button:disabled{opacity:.35;cursor:not-allowed}
+
+/* メインカード */
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px clamp(16px,2.2vw,26px);
+  box-shadow:0 4px 18px rgba(15,23,42,0.05);
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+}
+
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.qnum{background:var(--blue2);color:var(--blue);border-radius:8px;padding:2px 12px;font-size:22px;font-weight:850}
+.qtag{color:var(--muted);font-size:18px}
+
+/* 英文（28px〜36px） */
+.question{
+  font-size:clamp(28px,2.8vw,36px);
+  line-height:1.38;
+  font-weight:650;
+  margin:0 0 12px;
+}
+
+/* 選択肢（22px〜25px・2×2グリッド） */
+.choices{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.choice{
+  border:2px solid var(--line);
+  border-radius:10px;
+  padding:7px 14px;
+  font-size:clamp(22px,2vw,25px);
+  line-height:1.25;
+  background:#FFFFFF;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  transition:all .2s ease;
+}
+.choice-main{display:flex;align-items:baseline}
+.choice b{color:var(--blue);margin-right:8px}
+.choice-badge{display:none;font-size:15px;font-weight:800;padding:2px 10px;border-radius:999px;white-space:nowrap}
+
+.choice.is-correct{
+  background:#ECFDF5;
+  border-color:var(--green);
+  color:#064E3B;
+  font-weight:750;
+  box-shadow:0 0 0 2px rgba(15,118,110,0.2);
+}
+.choice.is-correct b{color:var(--green)}
+.choice.is-correct .choice-badge{
+  display:inline-block;
+  background:var(--green);
+  color:#FFFFFF;
+}
+.choice.is-dimmed{
+  background:#F8FAFC;
+  border-color:#E2E8F0;
+  color:#94A3B8;
+}
+.choice.is-dimmed b{color:#94A3B8}
+
+/* 操作ボタンバー */
+.action-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid #E2E8F0;
+  flex-wrap:wrap;
+}
+.note{font-size:15px;color:var(--muted);margin:0}
+
+/* 解答エリア（すべて22px以上） */
+#answerArea{
+  margin-top:12px;
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+
+.answer{
+  background:#F0FDFA;
+  border:1px solid #99F6E4;
+  border-radius:12px;
+  padding:12px 18px;
+  font-size:22px;
+  line-height:1.42;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.answer-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:8px;
+}
+.answer-left{
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+}
+.answer h3{margin:0;font-size:18px;color:var(--green)}
+.answer .correct{font-size:25px;font-weight:850;color:var(--green)}
+
+.skill-pill{
+  background:#DBEAFE;
+  color:#1E3A8A;
+  border:1px solid #93C5FD;
+  border-radius:8px;
+  padding:3px 14px;
+  font-size:22px;
+  font-weight:750;
+  line-height:1.25;
+}
+.skill-pill span{
+  font-size:15px;
+  font-weight:800;
+  color:var(--blue);
+  margin-right:6px;
+}
+
+.answer-body{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  align-items:stretch;
+  flex:1;
+}
+.translation,.vocab{
+  background:rgba(255,255,255,0.92);
+  border-radius:10px;
+  padding:10px 14px;
+  font-size:22px;
+  line-height:1.4;
+}
+.translation strong,.vocab strong.sec-title{
+  display:block;
+  font-size:15px;
+  color:var(--green);
+  margin-bottom:4px;
+}
+.vocab-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 16px;
+}
+.vocab-item{font-size:22px}
+.vocab p{margin:0;font-size:22px;color:var(--muted)}
+
+@media(max-width:1050px){
+  html,body{height:auto}
+  .answer-body{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .choices{grid-template-columns:1fr}
+  header p,.note{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <span class="eyebrow">TOEFL SECTION 2 · STRUCTURE</span>
+    <h1>はじめてのTOEFL</h1>
+  </div>
+  <p>まず自分で考える → 解答・解法のポイント・和訳・重要語句を確認</p>
+</header>
+<main>
+  <div class="toolbar">
+    <div class="progress" id="progress">問題 1 / 51<small>収録：問題番号 1〜52（欠番を除く）</small></div>
+    <div class="nav">
+      <button class="secondary" id="prev">← 前の問題</button>
+      <button class="secondary" id="next">次の問題 →</button>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="qhead">
+      <span class="qnum" id="number">Q1</span>
+      <span class="qtag">空所に入る最も適切なものを選ぶ</span>
+    </div>
+    <p class="question" id="question"></p>
+    <div class="choices" id="choices"></div>
+
+    <div class="action-bar">
+      <button class="primary" id="answerBtn">解答・和訳を見る</button>
+      <p class="note">最初は英文と選択肢だけを見せ、解答ボタンを押すと正解・ポイント・和訳・語句を表示します。</p>
+    </div>
+
+    <div id="answerArea" style="display:none"></div>
+  </section>
+</main>
+
+<script>
+const qs = [
+{n:1,s:"The North Platte River _____ from Wyoming into Nebraska.",c:["it flowed","flows","flowing","with flowing water"],a:1,p:"主語と動詞の一致（SVの把握・重複主語の回避）",t:"ノースプラット川はワイオミング州からネブラスカ州へ流れている。",v:[["river","川（地理的な名称の一部）","B2未満"]]},
+{n:2,s:"The president of the U.S. appoints the cabinet members, _____ appointments are subject to Senate approval.",c:["their","with their","because their","but their"],a:3,p:"節と節をつなぐ接続詞の選択（逆接）",t:"アメリカ大統領は閣僚を任命するが、その任命は上院の承認を受けなければならない。",v:[["appoint","任命する","B2"],["cabinet member","閣僚","B2"],["be subject to","～の対象となる／～を受ける","B2+"]]},
+{n:3,s:"The Dewey decimal system, currently used in libraries throughout the world, _____ all written works into ten classes according to subject.",c:["dividing","divides","it would divide","was divided"],a:1,p:"挿入句を見抜くSVの把握（単数主語・能動態）",t:"現在、世界中の図書館で使われているデューイ十進分類法は、すべての著作物を主題に応じて10の分類に分ける。",v:[["decimal","十進法の","B2"],["classify","分類する","B2"],["according to","～に応じて／～によれば","B1"]]},
+{n:4,s:"When _____ nests during spring nesting season, Canadian geese are fiercely territorial.",c:["building","are building","built","are built"],a:0,p:"接続詞＋分詞の選択（能動・受動の判別）",t:"春の営巣期に巣を作っているとき、カナダガンは非常に縄張り意識が強い。",v:[["nest","巣を作る／巣","B2"],["fiercely","激しく、非常に","B2"],["territorial","縄張り意識の強い","B2+"]]},
+{n:5,s:"There are geographic, economic, and cultural reasons why _____ around the world.",c:["diets differ","do diets differ","are diets different","to differ a diet"],a:0,p:"間接疑問文・関係副詞節の語順（S＋V）",t:"世界各地で食生活が異なるのには、地理的・経済的・文化的な理由がある。",v:[["geographic","地理的な","B2"],["economic","経済的な","B2"],["differ","異なる","B2"]]},
+{n:6,s:"A pride of lions _____ up to forty lions, including one to three males, several females, and cubs.",c:["can contain","it contains","contain","containing"],a:0,p:"主語と動詞の一致（単数主語 A pride の見極め）",t:"ライオンの群れには、1～3頭の雄、数頭の雌、子どもを含め、最大40頭がいることがある。",v:[["pride","（ライオンなどの）群れ","B2+"],["cub","動物の子","B2"],["contain","含む","B1"]]},
+{n:7,s:"_____ have at least four hours of hazardous materials response is mandated by federal law.",c:["All police officers","All police officers must","That all police officers","For all police officers"],a:2,p:"文の主語になる名詞節の作り方（That + S + V）",t:"すべての警察官が危険物への対応訓練を少なくとも4時間受けることは、連邦法で義務づけられている。",v:[["hazardous","危険な","B2"],["mandate","義務づける","B2+"],["federal","連邦政府の","B2"]]},
+{n:8,s:"Potassium has a valence of positive one because it usually loses one electron when _____ with other elements.",c:["does it combine","it combines","in combining","combination"],a:2,p:"接続詞の後ろの形（前置詞＋動名詞の選択）",t:"カリウムは通常、他の元素と結合する際に電子を1個失うため、原子価はプラス1である。",v:[["potassium","カリウム","専門語"],["valence","原子価","専門語"],["electron","電子","B2"]]},
+{n:10,s:"Case studies are the target of much skepticism in the scientific community, _____ used extensively by numerous researchers.",c:["they are","are","yet they","yet they are"],a:3,p:"等位接続詞 yet を使った2つの節の連結（逆接）",t:"事例研究は科学界で大きな懐疑の対象となっているが、数多くの研究者によって広く利用されている。",v:[["case study","事例研究","B2"],["skepticism","懐疑、疑念","B2+"],["extensively","広範囲に、広く","B2+"],["numerous","数多くの","B2"]]},
+{n:11,s:"_____ show the relations among neurons, they do not preclude the possibility that other aspects are important.",c:["Neural theories","A neural theory","Although neural theories","However neural theories"],a:0,p:"主語と動詞の一致（複数動詞 show に合う複数主語）",t:"神経に関する理論はニューロン間の関係を示しているが、ほかの側面も重要である可能性を排除するものではない。",v:[["neural","神経の","B2+"],["neuron","ニューロン、神経細胞","専門語"],["preclude","妨げる、排除する","B2+"]]},
+{n:12,s:"In a 1988 advanced officers’ training program, Sampson developed a plan to incorporate police in enforcing environmental protection laws whenever _____ feasible.",c:["it is","is","has","it has"],a:0,p:"副詞節内のSVの補完（whenever + it is + 形容詞）",t:"1988年の上級警察官研修プログラムで、サンプソンは、実行可能な場合にはいつでも警察を環境保護法の執行に参加させる計画を立てた。",v:[["incorporate","組み入れる、参加させる","B2+"],["enforce","（法律などを）施行する","B2"],["feasible","実行可能な","B2+"]]},
+{n:13,s:"_____ behind government secrecy for nearly half a century, the Hanford plant in central Washington produced plutonium for the nuclear weapons of the Cold War.",c:["It is hidden","Hidden","Which is hidden","The plant is hiding"],a:1,p:"分詞構文の選択（主語との受け身関係 → 過去分詞）",t:"半世紀近く政府の秘密のベールに隠されていたワシントン州中部のハンフォード施設は、冷戦時代の核兵器用プルトニウムを生産していた。",v:[["secrecy","秘密であること、秘密主義","B2"],["plutonium","プルトニウム","専門語"],["nuclear weapon","核兵器","B2+"]]},
+{n:14,s:"If ultraviolet radiation enters the Earth’s atmosphere, _____ generally blocked by the ozone concentrated in the atmosphere.",c:["it","it is","so it is","then it"],a:1,p:"複文の主節構成（If節の後ろの S + be動詞）",t:"紫外線が地球の大気圏に入ると、通常、大気中に集まっているオゾンによって遮断される。",v:[["ultraviolet radiation","紫外線","専門語"],["atmosphere","大気（圏）","B2"],["ozone","オゾン","専門語"]]},
+{n:15,s:"The tetracyclines, _____ antibiotics, are used to treat infections.",c:["are a family of","being a family","a family of","their family is"],a:2,p:"同格表現の把握（カンマ内の名詞句）",t:"テトラサイクリン類は抗生物質の一群であり、感染症の治療に使われる。",v:[["tetracycline","テトラサイクリン（抗生物質）","専門語"],["antibiotic","抗生物質","B2"],["infection","感染症","B2"]]},
+{n:16,s:"_____ will be carried in the next space shuttle payload has not yet been announced to the public.",c:["It","What","When","That"],a:1,p:"関係代名詞 what が作る名詞節（主語の形成）",t:"次のスペースシャトルの積載物として何が運ばれるかは、まだ一般には発表されていない。",v:[["payload","積載物、搭載貨物","B2+"],["announce","発表する","B1"]]},
+{n:17,s:"Until _____ incorrect, astronauts had assumed that the insides of white dwarfs were uniform.",c:["they","their proof","the astronauts recently proven","recently proven"],a:3,p:"接続詞の後ろの過去分詞表現（受け身の意味）",t:"最近になって誤りだと証明されるまで、宇宙飛行士たちは白色矮星の内部は一様だと考えていた。",v:[["astronaut","宇宙飛行士","B1"],["assume","～だと思い込む、仮定する","B2"],["uniform","一様な","B2+"],["proven","証明された","B2"]]},
+{n:18,s:"Henry Adams, born in Boston, _____ famous as a historian and novelist.",c:["became","and became","he was","and he became"],a:0,p:"挿入句を除いたSVの把握（余分な接続詞・代名詞の排除）",t:"ボストン生まれのヘンリー・アダムズは、歴史家および小説家として有名になった。",v:[["historian","歴史家","B2"],["novelist","小説家","B2"]]},
+{n:19,s:"Still a novelty in the late nineteenth century, _____ limited to the rich.",c:["was","was photography","it was photography","photography was"],a:3,p:"分詞・形容詞句の後ろに来る主節の語順（S + V）",t:"19世紀後半にはまだ目新しいものだった写真は、裕福な人々に限られていた。",v:[["novelty","目新しいもの、珍しいもの","B2"],["the late nineteenth century","19世紀後半","表現"]]},
+{n:20,s:"The fact _____ the most important ratings period is about to begin has caused all three networks to shore up their schedules.",c:["is that","of","that","what"],a:2,p:"同格の接続詞 that（The fact that + 完全な文）",t:"最も重要な視聴率調査期間がまもなく始まるという事実により、3つのテレビ局すべてが番組編成を強化した。",v:[["rating","評価、視聴率","B2"],["shore up","強化する、支える","B2+"],["schedule","予定、番組編成","B1"]]},
+{n:21,s:"In Hailey, the best-known lecturer was women’s rights activist Abigail Scott Duniway of Portland, Oregon, who could usually be persuaded to speak _____ town visiting her son.",c:["while she was in","during she was in","during in","while she was"],a:0,p:"接続詞 while と前置詞 during の使い分け（while + S + V）",t:"ヘイリーでは、最もよく知られた講演者はオレゴン州ポートランド出身の女性の権利活動家アビゲイル・スコット・デュニウェイで、息子を訪ねて町に滞在している間、たいてい講演を依頼することができた。",v:[["activist","活動家","B2"],["persuade","説得する","B2"]]},
+{n:22,s:"_____ loom high above the north and northeastern boundaries of the expanding city of Tucson.",c:["The Santa Catalina mountains","Because the Santa Catalina mountains","The Santa Catalina mountains are","That the Santa Catalina mountains"],a:0,p:"動詞 loom に対する純粋な主語の選択（二重動詞の回避）",t:"サンタカタリナ山脈は、拡大を続けるツーソン市の北側および北東側の境界の上に高くそびえている。",v:[["loom","（大きく）そびえる、迫って見える","B2+"],["boundary","境界","B2"],["expanding","拡大している","B2"]]},
+{n:23,s:"The three basic chords in _____ the tonic, the dominant, and the subdominant.",c:["functional harmony","functional harmony is","functional harmony are","functional harmony they are"],a:2,p:"主語と動詞の一致（複数主語 chords + 前置詞句 + are）",t:"機能和声における3つの基本和音は、主和音、属和音、下属和音である。",v:[["chord","和音","B2"],["tonic","主音／主和音","専門語"],["dominant","属音／属和音","専門語"],["subdominant","下属音／下属和音","専門語"]]},
+{n:24,s:"_____ Hale Telescope, at the Palomar Observatory in southern California, scientists can photograph objects several billion light years away.",c:["the","With the","They use the","it is the"],a:1,p:"主節の前に置く手段の前置詞句（With + 名詞）",t:"南カリフォルニアのパロマー天文台にあるヘール望遠鏡を使えば、科学者は数十億光年離れた天体を撮影できる。",v:[["observatory","天文台","B2"],["photograph","撮影する","B1"],["several billion","数十億の","数量表現"]]},
+{n:25,s:"Radioactive _____ provides a powerful way to measure geologic time.",c:["it","dates","dating","can"],a:2,p:"品詞の判別（形容詞 Radioactive の後ろに置く名詞）",t:"放射年代測定は、地質年代を測るための強力な方法となる。",v:[["radioactive","放射性の","B2+"],["dating","年代測定","B2+"],["geologic","地質学の","B2+"]]},
+{n:26,s:"Without the proper card installed inside the computer, _____ impossible to run a graphical program.",c:["is definitely","because of","it is","is"],a:2,p:"形式主語 it 構文の完成（It is + 形容詞 + to不定詞）",t:"コンピューター内部に適切なカードが取り付けられていなければ、グラフィックプログラムを実行することは不可能だ。",v:[["graphical","画像・図形の","B2"],["definitely","確実に","B1"]]},
+{n:27,s:"In the United States _____ approximately four million miles of roads, streets, and highways.",c:["there","is","they","there are"],a:3,p:"There is / are 構文と主語の数の一致（複数名詞）",t:"アメリカ合衆国には、道路・市街路・高速道路が約400万マイルある。",v:[["approximately","およそ、約","B2"],["highway","幹線道路、高速道路","B1"]]},
+{n:28,s:"_____ definitive study of a western hard-rock mining community cemetery appears to have been done in Silver City, Nevada.",c:["Most","The most","Where most","Where the most"],a:1,p:"最上級の冠詞（the most + 形容詞 + 名詞）",t:"西部の硬岩採掘共同体の墓地について、最も決定的な研究はネバダ州シルバーシティで行われたようだ。",v:[["definitive","決定的な、最も信頼できる","B2+"],["mining","採掘","B2"],["cemetery","墓地","B2+"]]},
+{n:29,s:"The charter for the Louisiana lottery was coming up for renewal, _____ spared no expense in the fight to win renewal.",c:["the lottery committee","so the lottery committee and","so the lottery committee","the lottery committee made"],a:2,p:"結果を表す等位接続詞 so の文構造（, so + S + V）",t:"ルイジアナ州の宝くじの認可更新が近づいていたため、宝くじ委員会は更新を勝ち取るために費用を惜しまなかった。",v:[["charter","認可、設立許可","B2+"],["renewal","更新","B2"],["spare no expense","費用を惜しまない","B2+"]]},
+{n:30,s:"While in reality Alpha Centauri is a triple star, _____ to the naked eye to be a single star.",c:["it appears","but it appears","appears","despite it"],a:1,p:"従属節の後ろに続く主節のSV構成",t:"実際にはアルファ・ケンタウリは三重星だが、肉眼では1つの星のように見える。",v:[["triple star","三重星","専門語"],["naked eye","肉眼","B2"]]},
+{n:31,s:"_____ contained in the chromosomes, and they are thought of as the units of heredity.",c:["Genes which are","Genes are","When genes","Because of genes"],a:1,p:"等位接続詞 and で結ばれた前半の主節（S + V）",t:"遺伝子は染色体の中に含まれており、遺伝の単位と考えられている。",v:[["chromosome","染色体","専門語"],["heredity","遺伝","B2+"]]},
+{n:32,s:"Scientists are now beginning to conduct experiments on _____ trigger different sorts of health risks.",c:["noise pollution can","that noise pollution","how noise pollution","how noise pollution can"],a:3,p:"前置詞の目的語になる名詞節の語順（how + S + 助動詞 + V）",t:"科学者たちは現在、騒音公害がどのようにさまざまな健康リスクを引き起こすのかについて実験を始めている。",v:[["conduct","（実験・調査などを）実施する","B2"],["pollution","汚染","B2"],["trigger","引き起こす","B2"],["risk","危険、リスク","B1"]]},
+{n:33,s:"The Sun’s gravity severely distorted the path of the comet _____ entered its wildly erratic orbit around Jupiter.",c:["it","when","after the comet came into it","once the comet"],a:0,p:"主語と動詞の組み合わせの確認",t:"太陽の重力は、木星の周りの非常に不規則な軌道に入った彗星の進路を大きくゆがめた。",v:[["gravity","重力","B2"],["distort","ゆがめる","B2+"],["comet","彗星","B2"],["erratic","不規則な、予測できない","B2+"]]},
+{n:34,s:"_____ that Emily Dickinson wrote, 24 were given titles and 7 were published during her lifetime.",c:["Of the 1,800 poems","There were 1,800 poems","Because the 1,800 poems","The 1,800 poems"],a:0,p:"全体の一部を表す前置詞 of（Of the + 複数名詞）",t:"エミリー・ディキンソンが書いた1,800編の詩のうち、24編には題名が付けられ、7編が彼女の生前に出版された。",v:[["poem","詩","B1"],["lifetime","生涯","B2"]]},
+{n:35,s:"The benefit _____ the study is that it provides necessary information to anyone who needs it.",c:["of","which","that","because"],a:2,p:"同格の接続詞 that の識別",t:"この研究の利点は、必要とする人なら誰にでも必要な情報を提供することだ。",v:[["benefit","利点、利益","B1"],["necessary","必要な","B1"]]},
+{n:36,s:"Each object _____ Jupiter’s magnetic field is deluged with electrical charges.",c:["enters","it enters","entering","enter"],a:0,p:"Each + 単数名詞に対する単数動詞の一致",t:"木星の磁場に入るそれぞれの物体は、電荷を大量に浴びる。",v:[["magnetic field","磁場","B2+"],["deluge","大量に浴びせる","B2+"],["electrical charge","電荷","専門語"]]},
+{n:37,s:"_____ in the first draft of the budget will not necessarily be in the final draft.",c:["Although it appears","It appears","What appears","Despite its appearance"],a:2,p:"関係代名詞 what が作る主語の名詞節",t:"予算案の最初の草案に盛り込まれているものが、必ずしも最終草案にも含まれるとは限らない。",v:[["draft","草案、下書き","B2"],["necessarily","必ずしも／必然的に","B2+"]]},
+{n:38,s:"_____ producing many new movies for release after the new season begins.",c:["His company is","His companies","The company","Why the company"],a:2,p:"文の主語となる名詞句の選択",t:"その会社は、新シーズンが始まった後に公開するため、多くの新作映画を制作している。",v:[["release","公開、発売","B2"],["season","（テレビなどの）シーズン","B1"]]},
+{n:39,s:"The major cause _____ the pull of the Moon on the Earth.",c:["the ocean tides are","of ocean tides is","of the tides in the ocean","the ocean’s tides"],a:3,p:"主語と述語をつなぐ文構造の把握",t:"海の潮の満ち引きの主な原因は、月が地球に及ぼす引力である。",v:[["tide","潮の満ち引き","B2"],["pull","引力、引く力","B1"]]},
+{n:40,s:"_____ twelve million immigrants entered the United States via Ellis Island.",c:["More than","There were more than","Of more than","The report of"],a:0,p:"主語＋動詞の前に置く数量表現（More than + 数字）",t:"1,200万人を超える移民がエリス島を経由してアメリカ合衆国に入国した。",v:[["immigrant","移民","B2"],["via","～を経由して","B2+"]]},
+{n:41,s:"As its name suggests, the Prairie Wetlands Resource Center _____ the protection of wetlands on the prairies of the Dakotas, Montana, Minnesota, and Nebraska.",c:["it focuses","focuses","focusing","to focus on"],a:1,p:"主語と動詞の一致（単数主語 Center + 三単現動詞）",t:"その名前が示すとおり、プレーリー湿地資源センターは、ダコタ州、モンタナ州、ミネソタ州、ネブラスカ州の草原地帯にある湿地の保護に重点を置いている。",v:[["wetland","湿地","B2"],["prairie","大草原","B2+"],["focus on","～に重点を置く","B1"]]},
+{n:42,s:"The television, _____ so long been a part of our culture, has an enormous influence.",c:["has","it has","which","which has"],a:3,p:"非制限用法の関係代名詞（, which + 動詞）",t:"長い間私たちの文化の一部となってきたテレビは、非常に大きな影響力を持っている。",v:[["enormous","非常に大きな","B2"],["influence","影響（力）","B1"]]},
+{n:43,s:"One of the largest and most powerful birds of prey in the world, _____ a six-foot wingspan and legs and talons roughly the size of a man’s arms and legs.",c:["so the harpy has","the harpy having","with the harpy having","the harpy has"],a:3,p:"同格名詞句の後ろに来る主節（S + V）",t:"世界最大級で最も力の強い猛禽類の一つであるオウギワシは、翼開長が6フィートあり、脚と爪は人間の腕や脚ほどの大きさである。",v:[["bird of prey","猛禽類","B2+"],["wingspan","翼開長","B2+"],["talon","（猛禽類の鋭い）爪","B2+"]]},
+{n:44,s:"Psychologists have traditionally maintained that infants cannot formulate long-term memories until _____ the age of eight or nine months.",c:["they","they reach","to reach","reach"],a:1,p:"接続詞 until の後ろに必要な要素（S + V）",t:"心理学者たちは従来、乳児は生後8か月または9か月になるまで長期記憶を形成できないと考えてきた。",v:[["psychologist","心理学者","B2"],["maintain","主張する、維持する","B2"],["infant","乳児","B2+"],["formulate","形成する、明確に述べる","B2+"]]},
+{n:45,s:"If a food label indicates that a food is mostly carbohydrate, it does not mean _____ is a good food to eat.",c:["and it","and","that it","when"],a:2,p:"動詞 mean の目的語になる名詞節（that + S + V）",t:"食品表示に、その食品の大部分が炭水化物だと書かれていても、それは食べるのによい食品だという意味ではない。",v:[["indicate","示す","B2"],["carbohydrate","炭水化物","B2+"]]},
+{n:46,s:"_____ creation of such a community was a desirable step, the requisite political upheaval had to be accepted.",c:["Since the","The","Later, the","It was the"],a:0,p:"2つの節をつなぐ理由の接続詞（Since + S + V）",t:"そのような共同体の創設は望ましい一歩だったので、必要な政治的変革を受け入れなければならなかった。",v:[["creation","創設、創造","B2"],["desirable","望ましい","B2"],["requisite","必要な","B2+"],["upheaval","大変動、激変","B2+"]]},
+{n:47,s:"_____ a cheese shop has since grown into a small conglomerate consisting of a catering business and two retail stores.",c:["In the beginning of","It began as","Its beginning which was","What began as"],a:3,p:"関係代名詞 what が作る主語の名詞節（What + V）",t:"チーズ店として始まったものは、その後、ケータリング事業と2つの小売店から成る小規模な複合企業へと成長した。",v:[["conglomerate","複合企業","B2+"],["consist of","～から成る","B2"],["catering","ケータリング、料理配達業","B2+"],["retail","小売の","B2"]]},
+{n:48,s:"_____ Biloxi received its name from a Sioux word meaning “first people.”",c:["The city of","Located in","It is in","The tour included"],a:0,p:"固有名詞の前に置く同格表現（The city of + 地名）",t:"ビロクシ市は、「最初の人々」を意味するスー族の言葉に由来する名前を得た。",v:[["receive its name from","～に由来する名前を持つ","表現"],["Sioux","スー族","固有名詞"]]},
+{n:49,s:"Primarily a government contractor, _____ preferential treatment from government agencies as both a minority-group member and a woman.",c:["receives Weber","Weber receives","the reception of Weber","according to Weber’s reception"],a:1,p:"分詞句の後ろに続く主節の語順（S + V）",t:"主に政府の請負業者であるウェーバーは、少数派グループの一員であり女性でもあることから、政府機関から優遇措置を受けている。",v:[["contractor","請負業者","B2"],["preferential","優先的な、優遇の","B2+"],["agency","機関","B2"],["minority","少数派","B2"]]},
+{n:50,s:"_____ tea plant are small and white.",c:["the","On the","Having flowers the","The flowers of the"],a:3,p:"主語と動詞の一致（複数動詞 are に合う複数主語）",t:"茶の木の花は小さく、白い。",v:[["tea plant","茶の木","語句"]]},
+{n:51,s:"Because the project depends on _____ at the federal level, the city and county may have to wait until the budget cutting ends.",c:["it happens","which happening","what happens","that it happens"],a:2,p:"前置詞の目的語になる関係代名詞 what 節",t:"その計画は連邦レベルで何が起こるかに左右されるため、市と郡は予算削減が終わるまで待たなければならないかもしれない。",v:[["federal","連邦政府の","B2"],["budget cutting","予算削減","B2+"]]},
+{n:52,s:"The wedges _____ dartboard are worth from one to twenty points each.",c:["they are on a","are on a","are they on a","on a"],a:3,p:"名詞を後ろから修飾する前置詞句（後置修飾）",t:"ダーツボード上の各区画には、1点から20点までの点数が割り当てられている。",v:[["wedge","くさび形の区画","B2+"],["dartboard","ダーツボード","語句"]]}
+];
+
+let idx=0, answerShown=false;
+const $=id=>document.getElementById(id);
+
+function renderChoices(q){
+  $("choices").innerHTML = q.c.map((x,i)=>{
+    let cls = "choice";
+    if(answerShown){
+      cls += (i === q.a) ? " is-correct" : " is-dimmed";
+    }
+    return `<div class="${cls}">
+      <div class="choice-main"><b>(${String.fromCharCode(65+i)})</b><span>${x}</span></div>
+      <span class="choice-badge">✓ 正解</span>
+    </div>`;
+  }).join("");
+}
+
+function render(){
+  const q=qs[idx];
+  answerShown=false;
+  $("progress").innerHTML=`問題 ${idx+1} / ${qs.length}<small>収録：問題番号 ${qs[0].n}〜${qs[qs.length-1].n}（欠番を除く）</small>`;
+  $("number").textContent="Q"+q.n;
+  $("question").textContent=q.s;
+  renderChoices(q);
+  $("answerArea").innerHTML="";
+  $("answerArea").style.display="none";
+  $("answerBtn").textContent="解答・和訳を見る";
+  $("prev").disabled=idx===0;
+  $("next").disabled=idx===qs.length-1;
+}
+
+$("answerBtn").onclick=()=>{
+  const q=qs[idx];
+  if(answerShown) return;
+  const vocab=q.v.filter(x=>x[2]!=="B2未満");
+  const vocabHtml=vocab.length
+    ? `<div class="vocab"><strong class="sec-title">B1以上の語句・表現</strong><div class="vocab-list">${vocab.map(x=>`<span class="vocab-item"><strong>${x[0]}</strong>：${x[1]} <span style="color:#0F766E;font-size:.82em">(${x[2]})</span></span>`).join("")}</div></div>`
+    : `<div class="vocab"><strong class="sec-title">B1以上の語句・表現</strong><p>特に取り上げるB1以上の語彙はありません。</p></div>`;
+
+  $("answerArea").innerHTML=`<div class="answer">
+    <div class="answer-header">
+      <div class="answer-left">
+        <h3>正解</h3>
+        <div class="correct">(${String.fromCharCode(65+q.a)}) ${q.c[q.a]}</div>
+      </div>
+      <div class="skill-pill"><span>解法のポイント</span>${q.p}</div>
+    </div>
+    <div class="answer-body">
+      <div class="translation"><strong class="sec-title">日本語訳</strong>${q.t}</div>
+      ${vocabHtml}
+    </div>
+  </div>`;
+  $("answerArea").style.display="block";
+  answerShown=true;
+  renderChoices(q);
+  $("answerBtn").textContent="解答を表示しました";
+};
+
+$("prev").onclick=()=>{if(idx>0){idx--;render();}};
+$("next").onclick=()=>{if(idx<qs.length-1){idx++;render();}};
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"&&idx<qs.length-1){idx++;render()}
+  if(e.key==="ArrowLeft"&&idx>0){idx--;render()}
+});
+render();
+</script>
+</body>
+</html>

@@ -687,7 +687,7 @@ button.choice:hover:not(:disabled){
 
 <main id="practiceView">
   <div class="toolbar">
-    <div class="progress" id="progress">問題 1 / 51<small>1〜51番から選択可能</small></div>
+    <div class="progress" id="progress">問題 1 / 51<small>1〜8、10〜52番から選択可能</small></div>
     <div class="nav">
       <button type="button" class="secondary" id="prev">← 前の問題</button>
       <button type="button" class="secondary" id="next">次の問題 →</button>
@@ -718,7 +718,7 @@ button.choice:hover:not(:disabled){
 
     <div class="action-bar">
       <button type="button" class="primary" id="answerBtn">解答・和訳を見る</button>
-      <p class="note">選択肢を選ぶと正誤が記録され、1〜51の番号ボタンの色が変わります。</p>
+      <p class="note">選択肢を選ぶと正誤が記録され、問題番号ボタンの色が変わります。</p>
     </div>
 
     <div id="answerArea" style="display:none"></div>
@@ -801,6 +801,7 @@ const qs = [
 {n:51,s:"Because the project depends on _____ at the federal level, the city and county may have to wait until the budget cutting ends.",c:["it happens","which happening","what happens","that it happens"],a:2,p:"前置詞の目的語になる関係代名詞 what 節",t:"その計画は連邦レベルで何が起こるかに左右されるため、市と郡は予算削減が終わるまで待たなければならないかもしれない。",v:[["federal","連邦政府の","B2"],["budget cutting","予算削減","B2+"]]},
 {n:52,s:"The wedges _____ dartboard are worth from one to twenty points each.",c:["they are on a","are on a","are they on a","on a"],a:3,p:"名詞を後ろから修飾する前置詞句（後置修飾）",t:"ダーツボード上の各区画には、1点から20点までの点数が割り当てられている。",v:[["wedge","くさび形の区画","B2+"],["dartboard","ダーツボード","語句"]]}
 ];
+
 
 const grammarTopics = [
   {
@@ -1494,6 +1495,7 @@ const grammarTopics = [
   }
 ];
 
+
 // Web Audio API による外部音声ファイル不要の効果音ジェネレーター
 let audioCtx = null;
 function getAudioCtx(){
@@ -1507,6 +1509,7 @@ function getAudioCtx(){
   return audioCtx;
 }
 
+// 次の問題へ進むときの軽快なステップ音（C5 -> G5 の短い2音）
 function playNextSound(){
   const ctx = getAudioCtx();
   if(!ctx) return;
@@ -1528,6 +1531,7 @@ function playNextSound(){
   });
 }
 
+// 解答ボタンを押したときの心地よいチャイム音（F5 -> A5 -> C6 の明るいトライアド）
 function playAnswerSound(){
   const ctx = getAudioCtx();
   if(!ctx) return;
@@ -1549,6 +1553,7 @@ function playAnswerSound(){
   });
 }
 
+// 正解音・不正解音
 function playQuizRightSound(){
   const ctx = getAudioCtx();
   if(!ctx) return;
@@ -1587,7 +1592,8 @@ function playQuizWrongSound(){
   osc.stop(now + 0.21);
 }
 
-const STORAGE_KEY = "toefl_structure_51_history_v1";
+// 51問の学習履歴（missCount: 間違い回数, lastResult: "correct" | "wrong" | null, lastPick: number | null）
+const STORAGE_KEY = "toefl_structure_51_10to52_v3";
 function createDefaultHistory(){
   return qs.map(()=>({ missCount: 0, lastResult: null, lastPick: null }));
 }
@@ -1631,7 +1637,7 @@ function renderQGrid(){
   $("qGrid").innerHTML = qs.map((q, i)=>{
     const st = getQuestionStatus(historyData[i]);
     const curCls = (i === idx) ? " is-current" : "";
-    return `<button type="button" class="q-num-btn ${st.cls}${curCls}" data-qidx="${i}" title="${i+1}番（元Q${q.n}）：${st.label}">${i+1}</button>`;
+    return `<button type="button" class="q-num-btn ${st.cls}${curCls}" data-qidx="${i}" title="${q.n}番：${st.label}">${q.n}</button>`;
   }).join("");
 
   $("qGrid").querySelectorAll(".q-num-btn").forEach(btn=>{
@@ -1726,8 +1732,8 @@ function render(){
   const q=qs[idx];
   answerShown=false;
   const solvedCount = historyData.filter(h=>h.lastResult==="correct" && h.missCount===0).length;
-  $("progress").innerHTML=`問題 ${idx+1} / ${qs.length}<small>元番号 Q${q.n} ／ 初回正解：${solvedCount}問</small>`;
-  $("number").textContent=`第${idx+1}問（Q${q.n}）`;
+  $("progress").innerHTML=`問題 ${idx+1} / ${qs.length}<small>番号 ${q.n} ／ 初回正解：${solvedCount}問</small>`;
+  $("number").textContent=`第${q.n}問`;
   updateStatusPill();
   $("question").textContent=q.s;
   renderChoices(q);
@@ -1754,6 +1760,7 @@ $("resetStatsBtn").onclick=()=>{
 $("prev").onclick=()=>{if(idx>0){idx--;render();}};
 $("next").onclick=()=>{if(idx<qs.length-1){playNextSound();idx++;render();}};
 
+/* 文法知識コーナーの描画 */
 function renderTopicPills(){
   $("topicPills").innerHTML = grammarTopics.map((t,i)=>{
     const cls = i === topicIdx ? "topic-pill active" : "topic-pill";

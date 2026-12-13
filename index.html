@@ -14,6 +14,11 @@
   --blue2:#DBEAFE;
   --line:#CBD5E1;
   --green:#0F766E;
+  --green2:#CCFBF1;
+  --amber:#D97706;
+  --amber-bg:#FEF3C7;
+  --red:#DC2626;
+  --red-bg:#FEE2E2;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -26,7 +31,7 @@ body{
   font-size:22px;
 }
 
-/* コンパクトヘッダー */
+/* コンパクトヘッダー＋モード切替 */
 header{
   background:#0F172A;
   color:white;
@@ -34,13 +39,38 @@ header{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:12px;
+  gap:14px;
   flex-shrink:0;
+  flex-wrap:wrap;
 }
 .header-left{display:flex;align-items:baseline;gap:12px}
 header .eyebrow{font-size:13px;letter-spacing:.08em;color:#93C5FD;font-weight:700}
 header h1{font-size:22px;margin:0}
-header p{font-size:14px;margin:0;color:#CBD5E1}
+
+.mode-tabs{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.mode-tab{
+  background:#1E293B;
+  color:#E2E8F0;
+  border:1px solid #334155;
+  border-radius:10px;
+  padding:5px 16px;
+  font-size:18px;
+  font-weight:750;
+  min-height:40px;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.mode-tab:hover{background:#334155;color:#FFFFFF}
+.mode-tab.active{
+  background:var(--blue);
+  color:#FFFFFF;
+  border-color:#60A5FA;
+  box-shadow:0 0 0 2px rgba(147,197,253,0.35);
+}
 
 /* メイン領域 */
 main{
@@ -62,6 +92,7 @@ main{
   gap:10px;
   margin-bottom:6px;
   flex-shrink:0;
+  flex-wrap:wrap;
 }
 .progress{font-size:22px;font-weight:800;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .progress small{font-size:15px;font-weight:500;color:var(--muted)}
@@ -83,7 +114,98 @@ button:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
 .primary:hover:not(:disabled){background:#1E40AF}
 .secondary{background:#E2E8F0;color:var(--ink)}
 .secondary:hover:not(:disabled){background:#CBD5E1}
+.small-btn{
+  font-size:16px;
+  min-height:36px;
+  padding:4px 12px;
+  border-radius:8px;
+}
 button:disabled{opacity:.35;cursor:not-allowed}
+
+/* 1〜51 問題番号セレクター（学習履歴色分け） */
+.q-selector-panel{
+  background:#FFFFFF;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:8px 12px;
+  margin-bottom:8px;
+  flex-shrink:0;
+}
+.q-selector-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:6px;
+}
+.q-legend{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:15px;
+  color:var(--ink);
+}
+.legend-item{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-weight:650;
+}
+.legend-swatch{
+  width:16px;
+  height:16px;
+  border-radius:4px;
+  border:1.5px solid var(--line);
+  display:inline-block;
+}
+.swatch-unseen{background:#F8FAFC;border-color:#CBD5E1}
+.swatch-correct{background:#CCFBF1;border-color:#0F766E}
+.swatch-miss1{background:#FEF3C7;border-color:#D97706}
+.swatch-miss2{background:#FEE2E2;border-color:#DC2626}
+
+.q-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(46px, 1fr));
+  gap:5px;
+}
+.q-num-btn{
+  min-height:34px;
+  padding:2px 4px;
+  font-size:16px;
+  font-weight:800;
+  border-radius:7px;
+  border:1.5px solid #CBD5E1;
+  background:#F8FAFC;
+  color:#1E293B;
+  line-height:1.1;
+  position:relative;
+}
+.q-num-btn:hover{
+  border-color:var(--blue);
+  background:#EFF6FF;
+}
+.q-num-btn.st-correct{
+  background:#CCFBF1;
+  border-color:#0F766E;
+  color:#064E3B;
+}
+.q-num-btn.st-miss1{
+  background:#FEF3C7;
+  border-color:#D97706;
+  color:#78350F;
+}
+.q-num-btn.st-miss2{
+  background:#FEE2E2;
+  border-color:#DC2626;
+  color:#7F1D1D;
+}
+.q-num-btn.is-current{
+  box-shadow:0 0 0 3px #1D4ED8;
+  border-color:#1D4ED8;
+  transform:translateY(-1px);
+}
 
 /* メインカード */
 .card{
@@ -98,9 +220,19 @@ button:disabled{opacity:.35;cursor:not-allowed}
   min-height:0;
 }
 
-.qhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
 .qnum{background:var(--blue2);color:var(--blue);border-radius:8px;padding:2px 12px;font-size:22px;font-weight:850}
 .qtag{color:var(--muted);font-size:18px}
+.status-pill{
+  font-size:15px;
+  font-weight:800;
+  padding:2px 10px;
+  border-radius:999px;
+}
+.status-pill.st-unseen{background:#F1F5F9;color:#475569}
+.status-pill.st-correct{background:#CCFBF1;color:#064E3B}
+.status-pill.st-miss1{background:#FEF3C7;color:#78350F}
+.status-pill.st-miss2{background:#FEE2E2;color:#7F1D1D}
 
 /* 英文（28px〜36px） */
 .question{
@@ -123,11 +255,18 @@ button:disabled{opacity:.35;cursor:not-allowed}
   font-size:clamp(22px,2vw,25px);
   line-height:1.25;
   background:#FFFFFF;
+  color:var(--ink);
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:8px;
+  text-align:left;
+  width:100%;
   transition:all .2s ease;
+}
+button.choice:hover:not(:disabled){
+  border-color:var(--blue);
+  background:#EFF6FF;
 }
 .choice-main{display:flex;align-items:baseline}
 .choice b{color:var(--blue);margin-right:8px}
@@ -144,6 +283,18 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .choice.is-correct .choice-badge{
   display:inline-block;
   background:var(--green);
+  color:#FFFFFF;
+}
+.choice.is-wrong-pick{
+  background:#FEF2F2;
+  border-color:var(--red);
+  color:#7F1D1D;
+  font-weight:750;
+}
+.choice.is-wrong-pick b{color:var(--red)}
+.choice.is-wrong-pick .choice-badge{
+  display:inline-block;
+  background:var(--red);
   color:#FFFFFF;
 }
 .choice.is-dimmed{
@@ -248,6 +399,269 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .vocab-item{font-size:22px}
 .vocab p{margin:0;font-size:22px;color:var(--muted)}
 
+/* 文法知識コーナー */
+.topic-pills{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.topic-pill{
+  background:#E2E8F0;
+  color:var(--ink);
+  border:2px solid transparent;
+  border-radius:10px;
+  padding:5px 12px;
+  font-size:18px;
+  font-weight:700;
+  min-height:40px;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.topic-pill:hover{background:#CBD5E1}
+.topic-pill.active{
+  background:var(--blue2);
+  color:var(--blue);
+  border-color:var(--blue);
+}
+
+.submode-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:10px;
+  padding-bottom:8px;
+  border-bottom:1px solid #E2E8F0;
+}
+.submode-switch{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.submode-btn{
+  background:#F1F5F9;
+  color:var(--ink);
+  border:2px solid var(--line);
+  border-radius:10px;
+  padding:6px 16px;
+  font-size:22px;
+  font-weight:750;
+  min-height:44px;
+  cursor:pointer;
+}
+.submode-btn.active{
+  background:var(--green);
+  color:#FFFFFF;
+  border-color:var(--green);
+}
+
+.grammar-scroll{
+  overflow-y:auto;
+  flex:1;
+  min-height:0;
+  padding-right:4px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.topic-banner{
+  background:#EFF6FF;
+  border:1px solid #BFDBFE;
+  border-radius:12px;
+  padding:12px 16px;
+}
+.topic-banner-top{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:6px;
+}
+.topic-banner h2{
+  margin:0;
+  font-size:26px;
+  color:#1E3A8A;
+}
+.topic-badge{
+  background:var(--blue);
+  color:#FFFFFF;
+  border-radius:999px;
+  padding:2px 12px;
+  font-size:16px;
+  font-weight:750;
+}
+.topic-banner p{
+  margin:0;
+  font-size:22px;
+  line-height:1.42;
+}
+
+.points-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:10px;
+}
+.point-card{
+  background:#F8FAFC;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px 16px;
+  font-size:22px;
+  line-height:1.4;
+}
+.point-card h3{
+  margin:0 0 6px;
+  font-size:22px;
+  color:var(--blue);
+  font-weight:800;
+}
+.point-card p{
+  margin:0;
+  font-size:22px;
+}
+.point-ex{
+  margin-top:8px;
+  padding:6px 10px;
+  background:#FFFFFF;
+  border-left:3px solid var(--green);
+  border-radius:6px;
+  font-size:20px;
+  color:#0F172A;
+  font-weight:650;
+}
+
+.examples-box{
+  background:#F0FDFA;
+  border:1px solid #99F6E4;
+  border-radius:12px;
+  padding:12px 16px;
+}
+.examples-box h3{
+  margin:0 0 8px;
+  font-size:22px;
+  color:var(--green);
+}
+.example-item{
+  background:#FFFFFF;
+  border-radius:10px;
+  padding:10px 14px;
+  margin-bottom:8px;
+  border:1px solid #CCFBF1;
+}
+.example-item:last-child{margin-bottom:0}
+.example-en{
+  font-size:24px;
+  font-weight:650;
+  margin:0 0 4px;
+  line-height:1.35;
+}
+.example-en u{
+  text-decoration:none;
+  background:#FEF08A;
+  color:#0F172A;
+  padding:0 4px;
+  border-radius:4px;
+  box-shadow:inset 0 -2px 0 #EAB308;
+}
+.example-ja{
+  margin:0;
+  font-size:22px;
+  color:#334155;
+  line-height:1.38;
+}
+
+/* 確認モード（4択） */
+.quiz-header-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.quiz-ja-box{
+  background:#F8FAFC;
+  border-left:4px solid var(--blue);
+  border-radius:8px;
+  padding:8px 14px;
+  margin:0 0 10px;
+  font-size:22px;
+  color:#334155;
+}
+.quiz-ja-box span{
+  font-size:15px;
+  font-weight:800;
+  color:var(--blue);
+  margin-right:8px;
+}
+.quiz-score{
+  background:#FEF3C7;
+  color:#92400E;
+  border:1px solid #FCD34D;
+  border-radius:10px;
+  padding:4px 14px;
+  font-size:22px;
+  font-weight:800;
+}
+.quiz-choice-btn{
+  border:2px solid var(--line);
+  border-radius:10px;
+  padding:10px 14px;
+  font-size:22px;
+  line-height:1.3;
+  background:#FFFFFF;
+  color:var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  text-align:left;
+  width:100%;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.quiz-choice-btn:hover:not(:disabled){
+  border-color:var(--blue);
+  background:#EFF6FF;
+}
+.quiz-choice-btn b{color:var(--blue);margin-right:8px}
+.quiz-choice-btn.picked-right{
+  background:#ECFDF5;
+  border-color:var(--green);
+  color:#064E3B;
+  font-weight:800;
+}
+.quiz-choice-btn.picked-right b{color:var(--green)}
+.quiz-choice-btn.picked-wrong{
+  background:#FEF2F2;
+  border-color:#DC2626;
+  color:#7F1D1D;
+  font-weight:750;
+}
+.quiz-choice-btn.picked-wrong b{color:#DC2626}
+.quiz-choice-btn.dim-other{
+  opacity:.55;
+}
+
+.quiz-exp{
+  background:#F0FDFA;
+  border:1px solid #99F6E4;
+  border-radius:12px;
+  padding:12px 16px;
+  font-size:22px;
+  line-height:1.42;
+}
+.quiz-exp strong{
+  display:inline-block;
+  background:var(--green);
+  color:#FFFFFF;
+  border-radius:6px;
+  padding:2px 10px;
+  font-size:18px;
+  margin-right:8px;
+}
+
 @media(max-width:1050px){
   html,body{height:auto}
   .answer-body{grid-template-columns:1fr}
@@ -255,6 +669,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:720px){
   .choices{grid-template-columns:1fr}
   header p,.note{display:none}
+  .q-grid{grid-template-columns:repeat(auto-fill, minmax(40px, 1fr))}
 }
 </style>
 </head>
@@ -264,31 +679,71 @@ button:disabled{opacity:.35;cursor:not-allowed}
     <span class="eyebrow">TOEFL SECTION 2 · STRUCTURE</span>
     <h1>はじめてのTOEFL</h1>
   </div>
-  <p>まず自分で考える → 解答・解法のポイント・和訳・重要語句を確認</p>
+  <div class="mode-tabs" role="tablist" aria-label="表示モード切替">
+    <button type="button" class="mode-tab active" id="tabPractice" role="tab" aria-selected="true">演習モード（51問）</button>
+    <button type="button" class="mode-tab" id="tabGrammar" role="tab" aria-selected="false">文法知識コーナー</button>
+  </div>
 </header>
-<main>
+
+<main id="practiceView">
   <div class="toolbar">
-    <div class="progress" id="progress">問題 1 / 51<small>収録：問題番号 1〜52（欠番を除く）</small></div>
+    <div class="progress" id="progress">問題 1 / 51<small>1〜51番から選択可能</small></div>
     <div class="nav">
-      <button class="secondary" id="prev">← 前の問題</button>
-      <button class="secondary" id="next">次の問題 →</button>
+      <button type="button" class="secondary" id="prev">← 前の問題</button>
+      <button type="button" class="secondary" id="next">次の問題 →</button>
     </div>
+  </div>
+
+  <div class="q-selector-panel" aria-label="問題番号選択と学習履歴">
+    <div class="q-selector-top">
+      <div class="q-legend">
+        <span class="legend-item"><i class="legend-swatch swatch-unseen"></i>未解答</span>
+        <span class="legend-item"><i class="legend-swatch swatch-correct"></i>正解済み</span>
+        <span class="legend-item"><i class="legend-swatch swatch-miss1"></i>1回ミス</span>
+        <span class="legend-item"><i class="legend-swatch swatch-miss2"></i>2回以上ミス</span>
+      </div>
+      <button type="button" class="secondary small-btn" id="resetStatsBtn">履歴をリセット</button>
+    </div>
+    <div class="q-grid" id="qGrid"></div>
   </div>
 
   <section class="card">
     <div class="qhead">
-      <span class="qnum" id="number">Q1</span>
-      <span class="qtag">空所に入る最も適切なものを選ぶ</span>
+      <span class="qnum" id="number">第1問（Q1）</span>
+      <span class="status-pill st-unseen" id="statusPill">未解答</span>
+      <span class="qtag">選択肢をクリックして解答（または「解答・和訳を見る」）</span>
     </div>
     <p class="question" id="question"></p>
     <div class="choices" id="choices"></div>
 
     <div class="action-bar">
-      <button class="primary" id="answerBtn">解答・和訳を見る</button>
-      <p class="note">最初は英文と選択肢だけを見せ、解答ボタンを押すと正解・ポイント・和訳・語句を表示します。</p>
+      <button type="button" class="primary" id="answerBtn">解答・和訳を見る</button>
+      <p class="note">選択肢を選ぶと正誤が記録され、1〜51の番号ボタンの色が変わります。</p>
     </div>
 
     <div id="answerArea" style="display:none"></div>
+  </section>
+</main>
+
+<main id="grammarView" style="display:none">
+  <div class="toolbar">
+    <div class="topic-pills" id="topicPills"></div>
+    <div class="nav">
+      <button type="button" class="secondary" id="prevTopic">← 前のテーマ</button>
+      <button type="button" class="secondary" id="nextTopic">次のテーマ →</button>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="submode-bar">
+      <div class="submode-switch">
+        <button type="button" class="submode-btn active" id="learnModeBtn">学習モード（解説・例文）</button>
+        <button type="button" class="submode-btn" id="checkModeBtn">確認モード（4択テスト）</button>
+      </div>
+      <div class="quiz-score" id="quizScoreBadge" style="display:none">正解数：0 / 4</div>
+    </div>
+
+    <div class="grammar-scroll" id="grammarContent"></div>
   </section>
 </main>
 
@@ -347,39 +802,899 @@ const qs = [
 {n:52,s:"The wedges _____ dartboard are worth from one to twenty points each.",c:["they are on a","are on a","are they on a","on a"],a:3,p:"名詞を後ろから修飾する前置詞句（後置修飾）",t:"ダーツボード上の各区画には、1点から20点までの点数が割り当てられている。",v:[["wedge","くさび形の区画","B2+"],["dartboard","ダーツボード","語句"]]}
 ];
 
+
+const grammarTopics = [
+  {
+    id: "conjunctions",
+    title: "等位接続詞と従属接続詞",
+    badge: "文と文のつなぎ方",
+    summary: "2つの節（SV）をつなぐとき、「対等に並べる等位接続詞」と「主節に従属させる従属接続詞」の役割の違いを見分けることが、TOEFL文法（Structure）の基本です。",
+    points: [
+      {
+        head: "等位接続詞（FANBOYS: for, and, nor, but, or, yet, so）",
+        body: "対等な語・句・節をつなぎます。節と節をつなぐときはコンマの後ろに置くのが基本で、前置詞ではなく接続詞として働く点（例：but, yet, so）を押さえます。",
+        ex: "I wanted to go out, but it started to rain.（出かけたかったが、雨が降り始めた。）"
+      },
+      {
+        head: "従属接続詞（when, while, until, because, since, although など）",
+        body: "後ろに「S + V」を伴って副詞節や名詞節を作ります。前置詞（during, because of, despite など）と混同しないよう、空所の後ろに「S + V」があるかを確認します。",
+        ex: "I stayed home because I felt tired.（疲れていたので家にいた。）"
+      },
+      {
+        head: "文の骨格（1文に主節の定型動詞は1つ）",
+        body: "接続詞なしで2つのSVを直接つなぐことはできません。逆に、節が1つしかないのに接続詞を入れると文が完結しなくなります。",
+        ex: "When we arrived, the class had already started.（私たちが着いたとき、授業はすでに始まっていた。）"
+      }
+    ],
+    examples: [
+      {
+        en: "The president appoints the cabinet members, <u>but their</u> appointments are subject to Senate approval.",
+        ja: "大統領は閣僚を任命するが、その任命は上院の承認を受ける必要がある。（Q2：等位接続詞 but で対比の節を連結）"
+      },
+      {
+        en: "<u>Since the</u> creation of such a community was desirable, upheaval had to be accepted.",
+        ja: "創設が望ましかったので、変革を受け入れねばならなかった。（Q46：従属接続詞 Since + S + V）"
+      }
+    ],
+    quiz: [
+      {
+        q: "Case studies are often questioned, _____ many researchers still use them.",
+        ja: "事例研究はしばしば疑問視されるが、それでも多くの研究者がそれを用いている。",
+        c: ["however", "yet", "despite", "during"],
+        a: 1,
+        exp: "コンマの後ろに「many researchers still use them（SV）」という完全な節が続くため、等位接続詞 yet が適切です。however は接続副詞、despite / during は前置詞です。"
+      },
+      {
+        q: "Infants cannot form long-term memories _____ they reach eight or nine months of age.",
+        ja: "乳児は生後8か月または9か月になるまで長期記憶を形成できない。",
+        c: ["during", "until", "despite", "so"],
+        a: 1,
+        exp: "空所の後ろに「they reach ...（SV）」という節があるため、従属接続詞 until を選びます。during と despite は前置詞なので後ろに節を続けられません。"
+      },
+      {
+        q: "The charter was coming up for renewal, _____ the committee spared no expense.",
+        ja: "認可の更新時期が近づいていたため、委員会は費用を惜しまなかった。",
+        c: ["so", "because of", "although", "what"],
+        a: 0,
+        exp: "前半の「更新時期が近づいていた」という理由を受け、後半に「費用を惜しまなかった」という結果の節が続くため、等位接続詞 so が自然です。"
+      },
+      {
+        q: "_____ ultraviolet radiation enters the atmosphere, it is often blocked by ozone.",
+        ja: "紫外線が大気圏に入ると、それはしばしばオゾンによって遮断される。",
+        c: ["Despite", "If", "During", "Because of"],
+        a: 1,
+        exp: "「紫外線が大気圏に入ると」という条件の節（SV）を導く従属接続詞 If が必要です。他の選択肢は前置詞または前置詞句です。"
+      }
+    ]
+  },
+  {
+    id: "conjunctive-adverbs",
+    title: "接続副詞と文の区切り",
+    badge: "コンマと接続詞のワナ",
+    summary: "however, therefore, moreover などの「接続副詞」は意味は接続詞に似ていますが、文法上は副詞なので、2つの文をコンマだけでつなぐことはできません。",
+    points: [
+      {
+        head: "接続副詞は「つなぎ言葉」ではなく「副詞」",
+        body: "文頭・文中・文末に置かれ、文と文の意味的なつながり（逆接・結果・追加）を示しますが、2つの節を結合する力はありません。",
+        ex: "The bus was late. However, we arrived on time.（バスは遅れた。しかし、私たちは時間通りに着いた。）"
+      },
+      {
+        head: "コンマ1つでSVとSVをつなぐと「コンマ・スプライス」",
+        body: "SV, however SV. のようにコンマだけで2文をつなぐ形は誤りになります。ピリオドで文を分けるか、セミコロンや等位接続詞・従属接続詞を使う必要があります。",
+        ex: "It rained hard; therefore, the game was canceled.（激しい雨が降った。そのため、試合は中止になった。）"
+      },
+      {
+        head: "選択肢での見分け方",
+        body: "空所の前後にそれぞれ完全なSVがあるとき、選択肢に however や therefore がある場合は、接続詞（although, because, but など）と役割を比べて慎重に判断します。",
+        ex: "Although the test was long, everyone finished it.（テストは長かったが、全員が終えた。）"
+      }
+    ],
+    examples: [
+      {
+        en: "<u>Although</u> neural theories show relations, they do not rule out other factors.",
+        ja: "神経理論は関係を示すが、他の要因を排除しない。（※ <u>However</u> neural theories ... とすると従属節にならず誤り／Q11の考え方）"
+      },
+      {
+        en: "The budget draft is preliminary; <u>therefore</u>, changes are still possible.",
+        ja: "予算案は暫定的である。したがって、変更の可能性がある。"
+      }
+    ],
+    quiz: [
+      {
+        q: "Neural theories explain some patterns, _____ they do not explain everything.",
+        ja: "神経理論はいくつかのパターンを説明するが、すべてを説明するわけではない。",
+        c: ["however,", "yet", "despite", "what"],
+        a: 1,
+        exp: "コンマの後ろに「they do not explain everything（SV）」が続きます。接続副詞 however はコンマ1つで2文をつなげないため、等位接続詞 yet が適切です。"
+      },
+      {
+        q: "_____ the plan seemed ambitious, the team decided to move forward.",
+        ja: "その計画は野心的に見えたが、チームは前進することを決めた。",
+        c: ["However", "Although", "Therefore", "Moreover"],
+        a: 1,
+        exp: "「計画は野心的に見えたけれども」という譲歩の副詞節を作るには、従属接続詞 Although が必要です。However / Therefore / Moreover は接続副詞です。"
+      },
+      {
+        q: "The data were incomplete. _____, researchers repeated the experiment.",
+        ja: "データが不完全だった。そのため、研究者たちは実験を繰り返した。",
+        c: ["Therefore", "Because", "Although", "Whereas"],
+        a: 0,
+        exp: "前の文がピリオドで完結しており、その「結果」として新しい文を始める位置なので、接続副詞 Therefore（したがって）が自然です。"
+      },
+      {
+        q: "The system is fast; _____, it requires careful maintenance.",
+        ja: "そのシステムは高速である。しかし、慎重な保守が必要だ。",
+        c: ["however", "because", "if", "that"],
+        a: 0,
+        exp: "セミコロンの後ろで対比を示す副詞として however が使えます。because, if, that は接続詞であり、この文脈の対比には合いません。"
+      }
+    ]
+  },
+  {
+    id: "intransitive-transitive",
+    title: "自動詞と他動詞の違い",
+    badge: "目的語の有無と受動態",
+    summary: "自動詞は目的語（O）をとらず、他動詞は目的語（O）をとります。空所の後ろに名詞があるか、受動態にできるかを見るだけで、誤答の選択肢を素早く削れます。",
+    points: [
+      {
+        head: "自動詞（vi）の特徴",
+        body: "後ろに目的語を直接とらないため、名詞を続けたいときは前置詞が必要になります（例：differ, loom, appear）。また、原則として受動態になりません。",
+        ex: "The sun rises in the east.（太陽は東から昇る。）"
+      },
+      {
+        head: "他動詞（vt）の特徴",
+        body: "後ろに目的語（名詞・代名詞・名詞節）を直接とります。能動態で目的語がなければ受動態（be + 過去分詞）や分詞構文の過去分詞になるかを確かめます。",
+        ex: "She opened the window.（彼女は窓を開けた。）"
+      },
+      {
+        head: "TOEFL Structure でのチェック手順",
+        body: "空所の直後に「名詞（目的語）」があるか、それとも「前置詞・副詞・文末」かをまず確認します。",
+        ex: "The letter was sent yesterday.（その手紙は昨日送られた。）"
+      }
+    ],
+    examples: [
+      {
+        en: "The Santa Catalina mountains <u>loom</u> high above the northern boundaries.",
+        ja: "サンタカタリナ山脈は北側の境界の上に高くそびえている。（Q22：自動詞 loom は目的語をとらず、副詞句が続く）"
+      },
+      {
+        en: "Diets <u>differ</u> around the world due to geography and culture.",
+        ja: "食生活は地理や文化によって世界各地で異なる。（Q5：自動詞 differ は目的語をとらない）"
+      }
+    ],
+    quiz: [
+      {
+        q: "Mountain peaks _____ above the clouds in early morning light.",
+        ja: "早朝の光の中、山の峰々が雲の上にそびえている。",
+        c: ["loom", "loom them", "are looming them", "were loomed"],
+        a: 0,
+        exp: "loom は目的語をとらない自動詞です。目的語を置いたり、受動態・他動詞のように扱ったりする選択肢は不自然です。"
+      },
+      {
+        q: "Eating habits _____ significantly across different regions.",
+        ja: "食習慣は地域によって大きく異なる。",
+        c: ["differ", "differ them", "are differed", "differing them"],
+        a: 0,
+        exp: "differ は「異なる」を表す自動詞で、後ろに目的語をとりません。主語 Eating habits に合う動詞 differ を選びます。"
+      },
+      {
+        q: "Ultraviolet rays are generally _____ by the ozone layer.",
+        ja: "紫外線は通常、オゾン層によって遮断される。",
+        c: ["blocked", "blocking", "block", "blocks"],
+        a: 0,
+        exp: "block は他動詞で、「遮断される」という受け身の意味を作るには be動詞 + 過去分詞 blocked が必要です。"
+      },
+      {
+        q: "The new policy _____ strict safety standards for all facilities.",
+        ja: "その新しい方針は、すべての施設に厳しい安全基準を義務づけている。",
+        c: ["mandates", "is mandated to", "mandating", "was mandated"],
+        a: 0,
+        exp: "後ろに目的語「strict safety standards」があるため、能動態の他動詞 mandates が必要です。"
+      }
+    ]
+  },
+  {
+    id: "prep-noun-adverb",
+    title: "前置詞＋名詞で副詞のルール",
+    badge: "副詞句・修飾語の働き",
+    summary: "「前置詞＋名詞（前置詞句）」は、文の中で形容詞（名詞を修飾）や副詞（動詞・形容詞・文全体を修飾）として働きます。文の骨格（SVOC）を邪魔しない「飾り」だと見抜くのが重要です。",
+    points: [
+      {
+        head: "前置詞句は「副詞」として時・場所・方法・手段を表す",
+        body: "in the late nineteenth century（時）、in the United States（場所）、with the Hale Telescope（手段・道具）のように、前置詞句全体が副詞の役割を果たします。",
+        ex: "We met at the station in the morning.（私たちは朝、駅で会った。）"
+      },
+      {
+        head: "主語や動詞と混同しない",
+        body: "前置詞＋名詞は原則として主語（S）や目的語（O）にはなりません。主語を探しているときに前置詞句だけを選ばないよう注意します。",
+        ex: "In the library, students study quietly.（図書館の中で、生徒たちは静かに勉強する。）"
+      },
+      {
+        head: "名詞を後ろから修飾する前置詞句（後置修飾）",
+        body: "The wedges on a dartboard のように、前置詞句が直前の名詞を限定し、そのあとに本動詞（are worth）が続くパターンも頻出です。",
+        ex: "The books on the desk belong to Ken.（机の上の本はケンのものだ。）"
+      }
+    ],
+    examples: [
+      {
+        en: "<u>With the</u> Hale Telescope, scientists can photograph distant galaxies.",
+        ja: "ヘール望遠鏡を使って、科学者は遠くの銀河を撮影できる。（Q24：手段を表す前置詞句）"
+      },
+      {
+        en: "The wedges <u>on a</u> dartboard are worth from one to twenty points.",
+        ja: "ダーツボード上の各区画は1点から20点までの価値がある。（Q52：wedges を修飾する前置詞句）"
+      }
+    ],
+    quiz: [
+      {
+        q: "_____ the Palomar Observatory, astronomers observe distant stars.",
+        ja: "パロマー天文台で、天文学者たちは遠くの星々を観測する。",
+        c: ["At", "It is at", "There at", "Which at"],
+        a: 0,
+        exp: "場所を表す前置詞 At を置くことで「At the Palomar Observatory（天文台で）」という副詞句が作れ、後ろの主節（SVO）につながります。"
+      },
+      {
+        q: "The pathways _____ the garden are lined with stones.",
+        ja: "庭の中の小道には石が敷き詰められている。",
+        c: ["in", "they are in", "are in", "where in"],
+        a: 0,
+        exp: "主語 The pathways と動詞 are lined の間に、場所を表す前置詞句 in the garden を入れて名詞を修飾します。"
+      },
+      {
+        q: "_____ the nineteenth century, photography became more accessible.",
+        ja: "19世紀の間、写真はより身近なものになった。",
+        c: ["During", "It was during", "They during", "What during"],
+        a: 0,
+        exp: "「19世紀の間に」という期間を表す副詞句を作るため、前置詞 During を選びます。"
+      },
+      {
+        q: "Scientists conduct experiments _____ different health risks.",
+        ja: "科学者たちはさまざまな健康リスクに関する実験を行う。",
+        c: ["on", "they on", "are on", "what on"],
+        a: 0,
+        exp: "experiments on ～（～に関する実験）という結びつきを作るため、前置詞 on が必要です。"
+      }
+    ]
+  },
+  {
+    id: "comma-nouns-appositive",
+    title: "名詞と名詞をコンマでつなぐルール",
+    badge: "同格と列挙の見分け方",
+    summary: "名詞と名詞（または名詞句）がコンマでつながれているとき、大きく「同格（同じものを別の言葉で言い換える）」か「列挙（A, B, and C）」のどちらかを働いています。",
+    points: [
+      {
+        head: "同格（A, B / A of B）＝ 同じ対象を別の表現で説明",
+        body: "The tetracyclines, a family of antibiotics, are used... や The city of Biloxi のように、前の名詞を別の名詞句で言い換えます。主語と動詞の骨格を見抜くときに、同格部分をカッコでくくるとSVが見えやすくなります。",
+        ex: "Tokyo, the capital of Japan, is a busy city.（日本の首都である東京はにぎやかな都市だ。）"
+      },
+      {
+        head: "列挙（A, B, and C）＝ 複数の要素を並べる",
+        body: "roads, streets, and highways のように、コンマと and で同じ品詞・文法要素を並べます。複数要素が主語になるときは動詞の数の一致に注意します。",
+        ex: "Apples, bananas, and oranges are on the table.（リンゴ、バナナ、オレンジがテーブルの上にある。）"
+      },
+      {
+        head: "コンマがあるからといって文が切れるわけではない",
+        body: "同格の名詞句が挟まっていても、文全体の主語と動詞の対応関係（単数か複数か、能動か受動か）は変わりません。",
+        ex: "Mr. Sato, our English teacher, speaks fast.（私たちの英語の先生である佐藤先生は、速く話す。）"
+      }
+    ],
+    examples: [
+      {
+        en: "The tetracyclines, <u>a family of</u> antibiotics, are used to treat infections.",
+        ja: "テトラサイクリン類は抗生物質の一群であり、感染症の治療に使われる。（Q15：同格表現）"
+      },
+      {
+        en: "<u>The city of</u> Biloxi received its name from a Sioux word.",
+        ja: "ビロクシ市はスー族の言葉に由来する名前を得た。（Q48：同格の of）"
+      }
+    ],
+    quiz: [
+      {
+        q: "Penicillin, _____ powerful antibiotic, revolutionized medicine.",
+        ja: "強力な抗生物質であるペニシリンは、医学に革命をもたらした。",
+        c: ["a", "is a", "it is a", "which a"],
+        a: 0,
+        exp: "Penicillin と動詞 revolutionized の間に挟まれた同格の名詞句なので、冠詞 a を伴う名詞句「a powerful antibiotic」が適切です。"
+      },
+      {
+        q: "_____ Kyoto is famous for its historic temples and shrines.",
+        ja: "京都の市は歴史的な寺院や神社で有名である。",
+        c: ["The city of", "It is the city of", "Where the city of", "What the city of"],
+        a: 0,
+        exp: "後ろに「Kyoto is famous ...（SV）」という完全な節があるため、Kyoto の同格として前置詞句 The city of を置きます。"
+      },
+      {
+        q: "The report covers costs, schedules, _____ staffing needs.",
+        ja: "その報告書は費用、スケジュール、そして人員配置の必要性を扱っている。",
+        c: ["and", "but also", "although", "because"],
+        a: 0,
+        exp: "costs, schedules と staffing needs を並列に並べる列挙なので、等位接続詞 and が自然です。"
+      },
+      {
+        q: "Dr. Evans, a respected linguist, _____ at the conference yesterday.",
+        ja: "尊敬される言語学者であるエヴァンズ博士は、昨日その会議で話した。",
+        c: ["spoke", "speaking", "who spoke", "and spoke"],
+        a: 0,
+        exp: "Dr. Evans と a respected linguist は同格であり、文全体の述語動詞（過去形 spoke）が1つ必要です。"
+      }
+    ]
+  },
+  {
+    id: "sv-agreement-inserts",
+    title: "主語と動詞の一致・挿入句の切り離し",
+    badge: "SVの骨格を正確につかむ",
+    summary: "主語と動詞の間に挿入句や前置詞句が挟まっても、文の本当の主語（S）と述語動詞（V）の単数・複数や能動・受動を正しく対応させることが重要です。",
+    points: [
+      {
+        head: "挿入句・修飾語をカッコでくくって見る",
+        body: "カンマで囲まれた説明句や分詞句（例：currently used in libraries throughout the world）は、主語と動詞の単数・複数を決めません。核となる名詞を見極めます。",
+        ex: "The train, full of passengers, arrived early.（乗客でいっぱいのその電車は、早く着いた。）"
+      },
+      {
+        head: "「A of B」や「Each + 単数名詞」の単複判定",
+        body: "A pride of lions の中心は単数の A pride、Each object の中心は単数の Each object です。of の後ろの複数名詞に引きずられないよう注意します。",
+        ex: "Each student has a workbook.（生徒一人ひとりがワークブックを持っている。）"
+      },
+      {
+        head: "二重主語・二重動詞の回避",
+        body: "主語と動詞がすでに揃っているのに、The river it flows... や The mountains loom are... のように代名詞や動詞を重ねる選択肢は誤りになります。",
+        ex: "The river flows toward the sea.（その川は海に向かって流れている。）"
+      }
+    ],
+    examples: [
+      {
+        en: "The Dewey decimal system, currently used in libraries, <u>divides</u> all written works...",
+        ja: "図書館で使われているデューイ十進分類法は、すべての著作物を分ける。（Q3：単数主語 system + divides）"
+      },
+      {
+        en: "A pride of lions <u>can contain</u> up to forty lions...",
+        ja: "ライオンの群れには最大40頭がいることがある。（Q6：単数 A pride + can contain）"
+      }
+    ],
+    quiz: [
+      {
+        q: "A pride of lions _____ up to forty lions in the wild.",
+        ja: "野生では、ライオンの群れに最大40頭が含まれることがある。",
+        c: ["can contain", "it contains", "contain", "containing"],
+        a: 0,
+        exp: "主語の中心は単数名詞 A pride なので、単数形に対応する can contain を選びます。lions に引きずられて複数扱いしないよう注意します。"
+      },
+      {
+        q: "The Dewey decimal system, used in many libraries, _____ books by subject.",
+        ja: "多くの図書館で使われているデューイ十進分類法は、主題別に本を分類する。",
+        c: ["classifies", "classify", "classifying", "they classify"],
+        a: 0,
+        exp: "カンマに挟まれた分詞句を除くと、単数主語 The Dewey decimal system に対して三単現の現在形 classifies が必要です。"
+      },
+      {
+        q: "Each object entering the magnetic field _____ electrical charges.",
+        ja: "磁場に入るそれぞれの物体は、電荷を浴びる。",
+        c: ["receives", "receive", "it receives", "receiving"],
+        a: 0,
+        exp: "Each + 単数名詞（object）が主語なので、単数形の動詞 receives が適切です。"
+      },
+      {
+        q: "The North Platte River _____ from Wyoming into Nebraska.",
+        ja: "ノースプラット川はワイオミング州からネブラスカ州へ流れている。",
+        c: ["flows", "it flows", "flowing", "with flowing"],
+        a: 0,
+        exp: "主語 The North Platte River に対する述語動詞 flows が1つ必要です。it flows のように主語を重複させません。"
+      }
+    ]
+  },
+  {
+    id: "noun-clauses",
+    title: "名詞節を作る表現（That / what / 疑問詞節）",
+    badge: "節を名詞のように使う",
+    summary: "「S + V」の形をもちながら、文全体の中で「主語（S）」や「目的語（O）」として働く名詞節の作り方を押さえると、空所の前後の構造がはっきり見えます。",
+    points: [
+      {
+        head: "That + S + V（完全な文を名詞化）",
+        body: "「〜ということ」を表し、主語（That all police officers...）や動詞・前置詞の目的語、同格（The fact that...）になります。that の後ろは原則として過不足のない完全な文です。",
+        ex: "I know that she is right.（彼女が正しいと私は知っている。）"
+      },
+      {
+        head: "関係代名詞 what（先行詞を含み、後ろに欠落がある）",
+        body: "「〜すること／〜するもの」を表し、名詞節を作ります。what 節の内部では主語や目的語などの要素が1つ欠けているのが特徴です。",
+        ex: "What you said surprised me.（あなたが言ったことに私は驚いた。）"
+      },
+      {
+        head: "間接疑問文・疑問詞節（how / why + S + V）",
+        body: "前置詞の目的語や動詞の目的語になるときは、疑問文の倒置（do/does/did の前に出す形）ではなく「疑問詞 + S + V」の平叙文の語順にします。",
+        ex: "Please tell me how he solved it.（彼がどうやってそれを解いたか教えてください。）"
+      }
+    ],
+    examples: [
+      {
+        en: "<u>What</u> will be carried in the next shuttle payload has not yet been announced.",
+        ja: "次のスペースシャトルの積載物として何が運ばれるかはまだ発表されていない。（Q16：主語になる what 節）"
+      },
+      {
+        en: "Scientists conduct experiments on <u>how noise pollution can</u> trigger health risks.",
+        ja: "科学者たちは騒音公害がどのように健康リスクを引き起こすかについて実験を行う。（Q32：on の目的語になる how 節）"
+      }
+    ],
+    quiz: [
+      {
+        q: "_____ will be carried in the next payload has not been announced yet.",
+        ja: "次の積載物として何が運ばれるかは、まだ発表されていない。",
+        c: ["What", "It", "When", "During"],
+        a: 0,
+        exp: "空所の後ろに動詞 will be carried が続き、主語が欠けているため、主語の名詞節を作る関係代名詞 What が適切です。"
+      },
+      {
+        q: "Researchers study _____ noise pollution can affect human health.",
+        ja: "研究者たちは、騒音公害が人間の健康にどのように影響し得るかを研究している。",
+        c: ["how", "how can", "what is", "which"],
+        a: 0,
+        exp: "study の目的語となる名詞節で、後ろに「noise pollution can affect...（S + 助動詞 + V）」と続くため、疑問詞 how を選びます。"
+      },
+      {
+        q: "There are cultural reasons why _____ around the world.",
+        ja: "世界各地で食生活が異なるのには文化的な理由がある。",
+        c: ["diets differ", "do diets differ", "differing diets", "to differ diets"],
+        a: 0,
+        exp: "why に導かれる節内は疑問文ではなく「S + V」の語順になるため、diets differ が自然です。"
+      },
+      {
+        q: "_____ all officers complete safety training is required by law.",
+        ja: "すべての職員が安全研修を修了することは法律で義務づけられている。",
+        c: ["That", "All", "For", "Which"],
+        a: 0,
+        exp: "後ろに「all officers complete safety training（完全なSV）」があり、文全体の主語になる名詞節を作るため That を置きます。"
+      }
+    ]
+  },
+  {
+    id: "participles-and-clauses",
+    title: "分詞・分詞構文と接続詞＋分詞",
+    badge: "能動（-ing）と受動（過去分詞）",
+    summary: "文頭や接続詞の後ろで分詞が使われるとき、意味上の主語と動詞の関係が「能動（〜する）」か「受動（〜される）」かを判断することが正解への近道です。",
+    points: [
+      {
+        head: "分詞構文・接続詞＋分詞の主語は原則「主節の主語」",
+        body: "カンマの後ろの主節の主語（S）を空所に当てはめて、「S が能動的にするなら -ing」「S が受動的にされるなら 過去分詞」と考えます。",
+        ex: "Walking along the river, I saw a bird.（川沿いを歩きながら、私は鳥を見た。）"
+      },
+      {
+        head: "接続詞＋分詞の省略形（When / Until + 過去分詞・-ing）",
+        body: "When building nests（巣を作っているとき）のように能動なら -ing、Until recently proven incorrect（誤りだと証明されるまで）のように受動なら過去分詞になります。",
+        ex: "When cooked properly, vegetables taste sweet.（正しく調理すると、野菜は甘く感じられる。）"
+      },
+      {
+        head: "主節の動詞と混同しない",
+        body: "分詞は動詞そのものではなく「形容詞・副詞の働きをする形」なので、文の骨格には別途、主節の定型動詞（V）が必要です。",
+        ex: "Written in simple English, the guide is easy to read.（やさしい英語で書かれているので、その案内は読みやすい。）"
+      }
+    ],
+    examples: [
+      {
+        en: "<u>Hidden</u> behind government secrecy for decades, the Hanford plant produced plutonium.",
+        ja: "何十年も政府の秘密のベールに隠されていたハンフォード施設は、プルトニウムを生産した。（Q13：受動の過去分詞）"
+      },
+      {
+        en: "When <u>building</u> nests in spring, Canadian geese are fiercely territorial.",
+        ja: "春に巣を作っているとき、カナダガンは非常に縄張り意識が強い。（Q4：能動の -ing）"
+      }
+    ],
+    quiz: [
+      {
+        q: "_____ behind secrecy for decades, the facility produced nuclear materials.",
+        ja: "何十年も秘密のベールに隠されていたその施設は、核物質を生産した。",
+        c: ["Hidden", "Hiding", "It hidden", "Which hidden"],
+        a: 0,
+        exp: "主節の主語 the facility は「隠される」側（受動関係）なので、過去分詞 Hidden から始まる分詞構文が適切です。"
+      },
+      {
+        q: "When _____ nests in spring, geese can be aggressive.",
+        ja: "春に巣を作っているとき、ガンは攻撃的になることがある。",
+        c: ["building", "built", "are building", "build"],
+        a: 0,
+        exp: "主語 geese が巣を「作る」能動関係なので、接続詞 When の後ろには現在分詞 building を置きます。"
+      },
+      {
+        q: "Until _____ incorrect, the assumption was widely accepted.",
+        ja: "誤りだと証明されるまで、その仮定は広く受け入れられていた。",
+        c: ["recently proven", "recently proving", "they proven", "to proven"],
+        a: 0,
+        exp: "仮定（the assumption）が誤りだと「証明される」受動の意味を表すため、過去分詞 proven を使った recently proven が自然です。"
+      },
+      {
+        q: "Still a novelty in the late 1800s, _____ limited to wealthy buyers.",
+        ja: "1800年代後半にはまだ目新しいものだった写真は、裕福な購入者に限られていた。",
+        c: ["photography was", "was photography", "photography", "it photography"],
+        a: 0,
+        exp: "形容詞句の後ろに続く主節は「S + V」の語順になるため、photography was を選びます。"
+      }
+    ]
+  },
+  {
+    id: "relative-clauses",
+    title: "関係詞（非制限用法の , which など）",
+    badge: "カンマの後ろの関係代名詞",
+    summary: "カンマの後ろに which などが続く非制限用法の関係詞節は、前の名詞や前の内容全体を補足説明します。関係詞の後ろに主語や目的語が欠けているかを確認しましょう。",
+    points: [
+      {
+        head: "「, which + 動詞」のパターン",
+        body: "先行詞の直後にコンマがあり、そのあとに which が来て動詞が続く形（例：The television, which has so long been...）は、先行詞を説明する非制限用法の主格関係代名詞です。",
+        ex: "This camera, which costs less now, is very popular.（今はお手頃価格になったこのカメラは、とても人気がある。）"
+      },
+      {
+        head: "that は非制限用法（コンマの直後）で使えない",
+        body: "コンマの後ろに関係代名詞を入れる場合、that は使えず、モノ・コトには which、ヒトには who を使います。",
+        ex: "My brother, who lives in Osaka, is visiting us today.（大阪に住む兄は、今日私たちを訪ねてくる。）"
+      },
+      {
+        head: "主節の動詞を忘れない",
+        body: "関係節（, which ... ,）をカッコでくくると、その外側に主節の主語と述語動詞がちゃんと揃っているかを確認しやすくなります。",
+        ex: "The park, which opened last year, has many trees.（昨年開園したその公園には、たくさんの木がある。）"
+      }
+    ],
+    examples: [
+      {
+        en: "The television, <u>which has</u> so long been a part of our culture, has an enormous influence.",
+        ja: "長い間私たちの文化の一部となってきたテレビは、非常に大きな影響力を持っている。（Q42：非制限用法の which）"
+      }
+    ],
+    quiz: [
+      {
+        q: "Television, _____ long been part of daily life, shapes public opinion.",
+        ja: "長い間日常生活の一部となってきたテレビは、世論を形成している。",
+        c: ["which has", "which", "it has", "what has"],
+        a: 0,
+        exp: "コンマに挟まれた非制限用法の関係節で、後ろに過去分詞 long been が続くため、which has が必要です。"
+      },
+      {
+        q: "The new telescope, _____ opened in 1948, advanced astronomy.",
+        ja: "1948年に開設されたその新しい望遠鏡は、天文学を発展させた。",
+        c: ["which", "what", "it", "where"],
+        a: 0,
+        exp: "先行詞 The new telescope を補足説明する非制限用法の関係代名詞として which を選びます。that はコンマの直後には使えません。"
+      },
+      {
+        q: "The comet, _____ entered a wide orbit, was observed for months.",
+        ja: "広い軌道に入ったその彗星は、何か月にもわたって観測された。",
+        c: ["which", "what", "it", "which it"],
+        a: 0,
+        exp: "彗星（The comet）を説明する関係代名詞 which を置き、後ろの動詞 entered に直接つなげます。"
+      },
+      {
+        q: "The report, _____ was published last week, drew wide attention.",
+        ja: "先週発表されたその報告書は、広い注目を集めた。",
+        c: ["which", "what", "there", "it"],
+        a: 0,
+        exp: "前の名詞 The report を補足する非制限用法の関係代名詞 which が適切です。"
+      }
+    ]
+  },
+  {
+    id: "dummy-subjects-it-there",
+    title: "形式主語 it と There is / are 構文",
+    badge: "導入の it と there のルール",
+    summary: "文頭に it や there が置かれる構文では、「形式的な主語・導入語」と「本当の意味上の主語」の対応関係を見抜くことが大切です。",
+    points: [
+      {
+        head: "形式主語 it 構文（It is + 形容詞 + to不定詞 / that節）",
+        body: "主語が長くなるとき、仮に it を主語に置き、本当の主語を後ろに回します（例：...it is impossible to run a graphical program）。",
+        ex: "It is easy to make a mistake.（間違いをするのは簡単だ。）"
+      },
+      {
+        head: "There is / are + 名詞（存在・ありかを表す構文）",
+        body: "There は副詞的な導入語で、動詞（is / are）の単数・複数は there の後ろに続く「本当の名詞」によって決まります。",
+        ex: "There are many parks in this city.（この市にはたくさんの公園がある。）"
+      },
+      {
+        head: "they や it との混同を避ける",
+        body: "「〜がある」と言いたいときに they are や it is を there are / it is の代わりに誤用しないよう注意します。",
+        ex: "There is a good café near here.（この近くにいいカフェがある。）"
+      }
+    ],
+    examples: [
+      {
+        en: "Without the proper card, <u>it is</u> impossible to run a graphical program.",
+        ja: "適切なカードがなければ、グラフィックプログラムを実行することは不可能だ。（Q26：形式主語 it）"
+      },
+      {
+        en: "In the United States, <u>there are</u> approximately four million miles of roads.",
+        ja: "アメリカ合衆国には約400万マイルの道路がある。（Q27：複数名詞に合わせて there are）"
+      }
+    ],
+    quiz: [
+      {
+        q: "Without proper software, _____ difficult to edit large video files.",
+        ja: "適切なソフトウェアがなければ、大きな動画ファイルを編集するのは難しい。",
+        c: ["it is", "is", "there is", "they are"],
+        a: 0,
+        exp: "「to edit...（〜すること）は難しい」を表す形式主語構文なので、It is + 形容詞 + to不定詞 の it is を選びます。"
+      },
+      {
+        q: "In the region, _____ thousands of lakes formed by glaciers.",
+        ja: "その地域には、氷河によって形成された何千もの湖がある。",
+        c: ["there are", "there is", "they are", "it is"],
+        a: 0,
+        exp: "後ろに複数名詞 thousands of lakes が続く存在構文なので、there are が適切です。"
+      },
+      {
+        q: "There _____ a major shift in how commuters travel.",
+        ja: "通勤者の移動方法に大きな変化がある。",
+        c: ["is", "are", "were they", "being"],
+        a: 0,
+        exp: "後ろに単数名詞句 a major shift が続くため、単数形の is を選びます。"
+      },
+      {
+        q: "_____ clear that early intervention improves outcomes.",
+        ja: "早期介入が成果を高めることは明らかである。",
+        c: ["It is", "There is", "What is", "That is"],
+        a: 0,
+        exp: "後ろの that節を真主語とする形式主語構文を作るため、It is が自然です。"
+      }
+    ]
+  },
+  {
+    id: "parts-of-speech-quantifiers",
+    title: "品詞の役割と数量表現（最上級・of・more than）",
+    badge: "語形と数量のルール",
+    summary: "空所の前後にある「形容詞・冠詞・前置詞・数字」を見ることで、必要な品詞（名詞・形容詞・動詞）や数量表現の正しい形を素早く選べます。",
+    points: [
+      {
+        head: "形容詞の後ろには名詞（動名詞を含む）が来る",
+        body: "Radioactive のような形容詞の直後には、名詞または名詞の働きをする語（dating など）が来て名詞句を作ります。",
+        ex: "clean water（きれいな水）"
+      },
+      {
+        head: "最上級の the most と全体の一部を表す of",
+        body: "最上級には原則として the を伴い（the most definitive study）、全体の中の一部を表すときは Of the + 複数名詞（Of the 1,800 poems...）の形をとります。",
+        ex: "the most popular game（一番人気のゲーム）"
+      },
+      {
+        head: "数量を表す More than + 数字",
+        body: "「〜を超える」という数量表現は More than twelve million immigrants のように名詞句の前に直接置きます。",
+        ex: "more than 50 people（50人以上の人）"
+      }
+    ],
+    examples: [
+      {
+        en: "Radioactive <u>dating</u> provides a powerful way to measure geologic time.",
+        ja: "放射年代測定は、地質年代を測るための強力な方法となる。（Q25：形容詞 Radioactive + 名詞 dating）"
+      },
+      {
+        en: "<u>Of the</u> 1,800 poems Emily Dickinson wrote, 24 were given titles.",
+        ja: "エミリー・ディキンソンが書いた1,800編の詩のうち、24編に題名が付けられた。（Q34：Of the + 複数名詞）"
+      }
+    ],
+    quiz: [
+      {
+        q: "Radioactive _____ helps scientists estimate the age of rocks.",
+        ja: "放射年代測定は、科学者が岩石の年代を推定するのに役立つ。",
+        c: ["dating", "dates", "it", "can"],
+        a: 0,
+        exp: "形容詞 Radioactive の後ろに置かれ、単数動詞 helps の主語となる名詞（動名詞）dating が適切です。"
+      },
+      {
+        q: "_____ the 500 pages in the archive, only twelve were handwritten.",
+        ja: "記録保管所にある500ページのうち、手書きだったのはわずか12ページだった。",
+        c: ["Of", "There were", "Because", "What"],
+        a: 0,
+        exp: "全体（the 500 pages）の一部を取り出す前置詞 Of を文頭に置きます。"
+      },
+      {
+        q: "_____ ten million visitors arrive at the park each year.",
+        ja: "毎年1,000万人を超える観光客がその公園を訪れる。",
+        c: ["More than", "There more than", "Of more", "The most"],
+        a: 0,
+        exp: "数量「ten million visitors」の前に「〜を超える」を加える表現として More than が自然です。"
+      },
+      {
+        q: "This is _____ comprehensive guide to the region’s geology.",
+        ja: "これはその地域の地質学に関する最も包括的な案内書である。",
+        c: ["the most", "most", "the more", "most of"],
+        a: 0,
+        exp: "文脈上「最も包括的な」という最上級を表すため、定冠詞を伴う the most が適切です。"
+      }
+    ]
+  }
+];
+
+
+// Web Audio API による外部音声ファイル不要の効果音ジェネレーター
+let audioCtx = null;
+function getAudioCtx(){
+  if(!audioCtx){
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(Ctx) audioCtx = new Ctx();
+  }
+  if(audioCtx && audioCtx.state === "suspended"){
+    audioCtx.resume().catch(()=>{});
+  }
+  return audioCtx;
+}
+
+// 次の問題へ進むときの軽快なステップ音（C5 -> G5 の短い2音）
+function playNextSound(){
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  const now = ctx.currentTime;
+  const notes = [523.25, 783.99];
+  notes.forEach((freq, i)=>{
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    const startT = now + i * 0.065;
+    osc.frequency.setValueAtTime(freq, startT);
+    gain.gain.setValueAtTime(0.0001, startT);
+    gain.gain.exponentialRampToValueAtTime(0.14, startT + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startT + 0.14);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startT);
+    osc.stop(startT + 0.15);
+  });
+}
+
+// 解答ボタンを押したときの心地よいチャイム音（F5 -> A5 -> C6 の明るいトライアド）
+function playAnswerSound(){
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  const now = ctx.currentTime;
+  const notes = [698.46, 880.00, 1046.50];
+  notes.forEach((freq, i)=>{
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    const startT = now + i * 0.055;
+    osc.frequency.setValueAtTime(freq, startT);
+    gain.gain.setValueAtTime(0.0001, startT);
+    gain.gain.exponentialRampToValueAtTime(0.15, startT + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startT + 0.24);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startT);
+    osc.stop(startT + 0.25);
+  });
+}
+
+// 正解音・不正解音
+function playQuizRightSound(){
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  const now = ctx.currentTime;
+  [587.33, 880.00].forEach((freq, i)=>{
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    const t = now + i * 0.07;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.14, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.21);
+  });
+}
+
+function playQuizWrongSound(){
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(246.94, now);
+  osc.frequency.linearRampToValueAtTime(196.00, now + 0.18);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.13, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.21);
+}
+
+// 51問の学習履歴（missCount: 間違い回数, lastResult: "correct" | "wrong" | null, lastPick: number | null）
+const STORAGE_KEY = "toefl_structure_51_history_v1";
+function createDefaultHistory(){
+  return qs.map(()=>({ missCount: 0, lastResult: null, lastPick: null }));
+}
+function loadHistory(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return createDefaultHistory();
+    const parsed = JSON.parse(raw);
+    if(!Array.isArray(parsed) || parsed.length !== qs.length) return createDefaultHistory();
+    return parsed.map(item => ({
+      missCount: Number(item && item.missCount) || 0,
+      lastResult: (item && (item.lastResult === "correct" || item.lastResult === "wrong")) ? item.lastResult : null,
+      lastPick: (item && typeof item.lastPick === "number") ? item.lastPick : null
+    }));
+  } catch(e) {
+    return createDefaultHistory();
+  }
+}
+function saveHistory(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(historyData)); } catch(e) {}
+}
+
+function getQuestionStatus(h){
+  if(!h || h.lastResult === null) return { cls: "st-unseen", label: "未解答" };
+  if(h.missCount >= 2) return { cls: "st-miss2", label: `2回以上ミス（計${h.missCount}回）` };
+  if(h.missCount === 1) return { cls: "st-miss1", label: "1回ミス" };
+  return { cls: "st-correct", label: "正解済み" };
+}
+
+let historyData = loadHistory();
 let idx=0, answerShown=false;
+let activeMainTab="practice";
+let topicIdx=0;
+let grammarSubMode="learn";
+let quizQIdx=0;
+let quizAnswers={};
+
 const $=id=>document.getElementById(id);
 
+function renderQGrid(){
+  $("qGrid").innerHTML = qs.map((q, i)=>{
+    const st = getQuestionStatus(historyData[i]);
+    const curCls = (i === idx) ? " is-current" : "";
+    return `<button type="button" class="q-num-btn ${st.cls}${curCls}" data-qidx="${i}" title="${i+1}番（元Q${q.n}）：${st.label}">${i+1}</button>`;
+  }).join("");
+
+  $("qGrid").querySelectorAll(".q-num-btn").forEach(btn=>{
+    btn.onclick = ()=>{
+      const target = Number(btn.dataset.qidx);
+      if(target !== idx){
+        playNextSound();
+        idx = target;
+        render();
+      }
+    };
+  });
+}
+
 function renderChoices(q){
+  const h = historyData[idx];
   $("choices").innerHTML = q.c.map((x,i)=>{
     let cls = "choice";
+    let badgeText = "✓ 正解";
     if(answerShown){
-      cls += (i === q.a) ? " is-correct" : " is-dimmed";
+      if(i === q.a){
+        cls += " is-correct";
+        badgeText = "✓ 正解";
+      } else if(h && h.lastPick === i && i !== q.a){
+        cls += " is-wrong-pick";
+        badgeText = "✕ 選択";
+      } else {
+        cls += " is-dimmed";
+      }
     }
-    return `<div class="${cls}">
+    return `<button type="button" class="${cls}" data-cidx="${i}">
       <div class="choice-main"><b>(${String.fromCharCode(65+i)})</b><span>${x}</span></div>
-      <span class="choice-badge">✓ 正解</span>
-    </div>`;
+      <span class="choice-badge">${badgeText}</span>
+    </button>`;
   }).join("");
+
+  $("choices").querySelectorAll(".choice").forEach(btn=>{
+    btn.onclick = ()=>{
+      const picked = Number(btn.dataset.cidx);
+      const isRight = (picked === q.a);
+      historyData[idx].lastPick = picked;
+      if(isRight){
+        historyData[idx].lastResult = "correct";
+        playQuizRightSound();
+      } else {
+        historyData[idx].lastResult = "wrong";
+        historyData[idx].missCount = (historyData[idx].missCount || 0) + 1;
+        playQuizWrongSound();
+      }
+      saveHistory();
+      showAnswerArea(q, true);
+    };
+  });
 }
 
-function render(){
-  const q=qs[idx];
-  answerShown=false;
-  $("progress").innerHTML=`問題 ${idx+1} / ${qs.length}<small>収録：問題番号 ${qs[0].n}〜${qs[qs.length-1].n}（欠番を除く）</small>`;
-  $("number").textContent="Q"+q.n;
-  $("question").textContent=q.s;
-  renderChoices(q);
-  $("answerArea").innerHTML="";
-  $("answerArea").style.display="none";
-  $("answerBtn").textContent="解答・和訳を見る";
-  $("prev").disabled=idx===0;
-  $("next").disabled=idx===qs.length-1;
-}
-
-$("answerBtn").onclick=()=>{
-  const q=qs[idx];
-  if(answerShown) return;
+function showAnswerArea(q, skipSound){
+  if(!skipSound) playAnswerSound();
   const vocab=q.v.filter(x=>x[2]!=="B2未満");
   const vocabHtml=vocab.length
     ? `<div class="vocab"><strong class="sec-title">B1以上の語句・表現</strong><div class="vocab-list">${vocab.map(x=>`<span class="vocab-item"><strong>${x[0]}</strong>：${x[1]} <span style="color:#0F766E;font-size:.82em">(${x[2]})</span></span>`).join("")}</div></div>`
@@ -401,15 +1716,242 @@ $("answerBtn").onclick=()=>{
   $("answerArea").style.display="block";
   answerShown=true;
   renderChoices(q);
+  renderQGrid();
+  updateStatusPill();
   $("answerBtn").textContent="解答を表示しました";
+}
+
+function updateStatusPill(){
+  const st = getQuestionStatus(historyData[idx]);
+  const pill = $("statusPill");
+  pill.className = `status-pill ${st.cls}`;
+  pill.textContent = st.label;
+}
+
+function render(){
+  const q=qs[idx];
+  answerShown=false;
+  const solvedCount = historyData.filter(h=>h.lastResult==="correct" && h.missCount===0).length;
+  $("progress").innerHTML=`問題 ${idx+1} / ${qs.length}<small>元番号 Q${q.n} ／ 初回正解：${solvedCount}問</small>`;
+  $("number").textContent=`第${idx+1}問（Q${q.n}）`;
+  updateStatusPill();
+  $("question").textContent=q.s;
+  renderChoices(q);
+  renderQGrid();
+  $("answerArea").innerHTML="";
+  $("answerArea").style.display="none";
+  $("answerBtn").textContent="解答・和訳を見る";
+  $("prev").disabled=idx===0;
+  $("next").disabled=idx===qs.length-1;
+}
+
+$("answerBtn").onclick=()=>{
+  const q=qs[idx];
+  if(answerShown) return;
+  showAnswerArea(q, false);
+};
+
+$("resetStatsBtn").onclick=()=>{
+  historyData = createDefaultHistory();
+  saveHistory();
+  render();
 };
 
 $("prev").onclick=()=>{if(idx>0){idx--;render();}};
-$("next").onclick=()=>{if(idx<qs.length-1){idx++;render();}};
+$("next").onclick=()=>{if(idx<qs.length-1){playNextSound();idx++;render();}};
+
+/* 文法知識コーナーの描画 */
+function renderTopicPills(){
+  $("topicPills").innerHTML = grammarTopics.map((t,i)=>{
+    const cls = i === topicIdx ? "topic-pill active" : "topic-pill";
+    return `<button type="button" class="${cls}" data-tidx="${i}">${i+1}. ${t.title}</button>`;
+  }).join("");
+  $("topicPills").querySelectorAll(".topic-pill").forEach(btn=>{
+    btn.onclick = ()=>{
+      playNextSound();
+      topicIdx = Number(btn.dataset.tidx);
+      quizQIdx = 0;
+      renderGrammar();
+    };
+  });
+}
+
+function getTopicCorrectCount(tIdx){
+  const t = grammarTopics[tIdx];
+  let cnt = 0;
+  t.quiz.forEach((qq, qIndex)=>{
+    if(quizAnswers[`${tIdx}-${qIndex}`] === qq.a) cnt++;
+  });
+  return cnt;
+}
+
+function renderGrammar(){
+  renderTopicPills();
+  $("prevTopic").disabled = topicIdx === 0;
+  $("nextTopic").disabled = topicIdx === grammarTopics.length - 1;
+
+  $("learnModeBtn").classList.toggle("active", grammarSubMode === "learn");
+  $("checkModeBtn").classList.toggle("active", grammarSubMode === "check");
+
+  const topic = grammarTopics[topicIdx];
+
+  if(grammarSubMode === "learn"){
+    $("quizScoreBadge").style.display = "none";
+    const pointsHtml = topic.points.map(pt=>`
+      <div class="point-card">
+        <h3>${pt.head}</h3>
+        <p>${pt.body}</p>
+        ${pt.ex ? `<div class="point-ex">例：${pt.ex}</div>` : ""}
+      </div>
+    `).join("");
+
+    const examplesHtml = topic.examples.map(ex=>`
+      <div class="example-item">
+        <p class="example-en">${ex.en}</p>
+        <p class="example-ja">${ex.ja}</p>
+      </div>
+    `).join("");
+
+    $("grammarContent").innerHTML = `
+      <div class="topic-banner">
+        <div class="topic-banner-top">
+          <h2>${topicIdx+1}. ${topic.title}</h2>
+          <span class="topic-badge">${topic.badge}</span>
+        </div>
+        <p>${topic.summary}</p>
+      </div>
+      <div class="points-grid">${pointsHtml}</div>
+      <div class="examples-box">
+        <h3>解法のポイントが見える例文</h3>
+        ${examplesHtml}
+      </div>
+    `;
+  } else {
+    const totalQ = topic.quiz.length;
+    const correctCnt = getTopicCorrectCount(topicIdx);
+    $("quizScoreBadge").style.display = "inline-block";
+    $("quizScoreBadge").textContent = `このテーマの正解：${correctCnt} / ${totalQ}`;
+
+    if(quizQIdx >= totalQ) quizQIdx = 0;
+    const qq = topic.quiz[quizQIdx];
+    const key = `${topicIdx}-${quizQIdx}`;
+    const picked = quizAnswers[key];
+    const answered = picked !== undefined;
+
+    const choiceButtonsHtml = qq.c.map((opt, i)=>{
+      let cls = "quiz-choice-btn";
+      let tag = "";
+      if(answered){
+        if(i === qq.a){
+          cls += " picked-right";
+          tag = '<span class="choice-badge" style="display:inline-block;background:#0F766E;color:#fff">✓ 正解</span>';
+        } else if(i === picked){
+          cls += " picked-wrong";
+          tag = '<span class="choice-badge" style="display:inline-block;background:#DC2626;color:#fff">✕ 選択</span>';
+        } else {
+          cls += " dim-other";
+        }
+      }
+      return `<button type="button" class="${cls}" data-opt="${i}" ${answered ? "disabled" : ""}>
+        <span><b>(${String.fromCharCode(65+i)})</b>${opt}</span>
+        ${tag}
+      </button>`;
+    }).join("");
+
+    const expHtml = answered ? `
+      <div class="quiz-exp">
+        <strong>${picked === qq.a ? "正解！" : "解説"}</strong>${qq.exp}
+      </div>
+    ` : "";
+
+    $("grammarContent").innerHTML = `
+      <div class="quiz-header-row">
+        <div class="qhead" style="margin:0">
+          <span class="qnum">${topic.title} · 確認 ${quizQIdx + 1} / ${totalQ}</span>
+          <span class="qtag">4択でルールを確認する</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          ${topic.quiz.map((_, qi)=>{
+            const pickedQ = quizAnswers[`${topicIdx}-${qi}`];
+            let qCls = "q-num-btn";
+            if(pickedQ !== undefined){
+              qCls += (pickedQ === topic.quiz[qi].a) ? " st-correct" : " st-miss2";
+            }
+            if(qi === quizQIdx) qCls += " is-current";
+            return `<button type="button" class="${qCls}" style="min-width:40px" data-qnav="${qi}">${qi+1}</button>`;
+          }).join("")}
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="secondary" id="qPrevBtn" ${quizQIdx === 0 ? "disabled" : ""}>← 前の確認問</button>
+          <button type="button" class="primary" id="qNextBtn" ${quizQIdx === totalQ - 1 ? "disabled" : ""}>次の確認問 →</button>
+        </div>
+      </div>
+
+      <p class="question" style="margin:4px 0 6px">${qq.q}</p>
+      <p class="quiz-ja-box"><span>日本語訳</span>${qq.ja}</p>
+      <div class="choices">${choiceButtonsHtml}</div>
+      ${expHtml}
+    `;
+
+    $("grammarContent").querySelectorAll(".quiz-choice-btn").forEach(btn=>{
+      btn.onclick = ()=>{
+        const optIdx = Number(btn.dataset.opt);
+        quizAnswers[key] = optIdx;
+        if(optIdx === qq.a) playQuizRightSound();
+        else playQuizWrongSound();
+        renderGrammar();
+      };
+    });
+
+    $("grammarContent").querySelectorAll("[data-qnav]").forEach(btn=>{
+      btn.onclick = ()=>{
+        const targetQi = Number(btn.dataset.qnav);
+        if(targetQi !== quizQIdx){
+          playNextSound();
+          quizQIdx = targetQi;
+          renderGrammar();
+        }
+      };
+    });
+
+    const qPrev = document.getElementById("qPrevBtn");
+    const qNext = document.getElementById("qNextBtn");
+    if(qPrev) qPrev.onclick = ()=>{ if(quizQIdx > 0){ quizQIdx--; renderGrammar(); } };
+    if(qNext) qNext.onclick = ()=>{ if(quizQIdx < totalQ - 1){ playNextSound(); quizQIdx++; renderGrammar(); } };
+  }
+}
+
+function switchMainTab(tab){
+  activeMainTab = tab;
+  const isPractice = tab === "practice";
+  $("tabPractice").classList.toggle("active", isPractice);
+  $("tabGrammar").classList.toggle("active", !isPractice);
+  $("tabPractice").setAttribute("aria-selected", String(isPractice));
+  $("tabGrammar").setAttribute("aria-selected", String(!isPractice));
+  $("practiceView").style.display = isPractice ? "flex" : "none";
+  $("grammarView").style.display = isPractice ? "none" : "flex";
+  if(!isPractice) renderGrammar();
+}
+
+$("tabPractice").onclick = ()=> switchMainTab("practice");
+$("tabGrammar").onclick = ()=> switchMainTab("grammar");
+
+$("learnModeBtn").onclick = ()=>{ grammarSubMode = "learn"; renderGrammar(); };
+$("checkModeBtn").onclick = ()=>{ grammarSubMode = "check"; quizQIdx = 0; renderGrammar(); };
+
+$("prevTopic").onclick = ()=>{ if(topicIdx > 0){ topicIdx--; quizQIdx = 0; renderGrammar(); } };
+$("nextTopic").onclick = ()=>{ if(topicIdx < grammarTopics.length - 1){ playNextSound(); topicIdx++; quizQIdx = 0; renderGrammar(); } };
+
 document.addEventListener("keydown",e=>{
-  if(e.key==="ArrowRight"&&idx<qs.length-1){idx++;render()}
-  if(e.key==="ArrowLeft"&&idx>0){idx--;render()}
+  if(activeMainTab === "practice"){
+    if(e.key==="ArrowRight"&&idx<qs.length-1){playNextSound();idx++;render()}
+    if(e.key==="ArrowLeft"&&idx>0){idx--;render()}
+  } else {
+    if(e.key==="ArrowRight"&&topicIdx<grammarTopics.length-1){playNextSound();topicIdx++;quizQIdx=0;renderGrammar()}
+    if(e.key==="ArrowLeft"&&topicIdx>0){topicIdx--;quizQIdx=0;renderGrammar()}
+  }
 });
+
 render();
 </script>
 </body>
